@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
-import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, ChevronDown, CircleHelp, Copy, Download, FileImage, ImagePlus, Layers3, Moon, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Sun, Trash2, Type, WandSparkles } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, CircleHelp, Copy, Download, FileImage, ImagePlus, Layers3, Moon, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Sun, Trash2, Type, WandSparkles } from 'lucide-react';
 
 type Side = 'front' | 'back';
 type Item = { id: string; type: 'text' | 'shape' | 'image' | 'qr'; x: number; y: number; w: number; h: number; text?: string; color?: string; background?: string; data?: string; fontSize?: number; radius?: number };
@@ -142,7 +142,7 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
    shape('license-photo-frame',14,72,72,94,spec.accent,5),
    text('license-photo-label',19,111,62,14,'PHOTO',spec.bg,7),
    text('license-name-label',98,76,100,12,'FULL NAME',spec.muted,6),
-   text('license-name',98,91,105,31,spec.ink,13),
+   text('license-name',98,91,105,31,spec.headline,spec.ink,13),
    text('license-id-label',98,132,100,12,'PROFILE NO.',spec.muted,6),
    text('license-id',98,146,105,16,'KL-000001',spec.ink,9),
    shape('license-rule',14,184,186,1,spec.accent),
