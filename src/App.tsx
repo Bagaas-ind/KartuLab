@@ -164,9 +164,34 @@ export default function App() {
   const uploadImage = (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) { notify('Pilih file gambar yang valid.'); return; }
-    if (file.size > 5 * 1024 * 1024) { notify('Ukuran gambar maksimal 5 MB.'); return; }
+    if (file.size > 8 * 1024 * 1024) { notify('Ukuran gambar maksimal 8 MB.'); return; }
     const reader = new FileReader();
-    reader.onload = () => { const item: Item = { id: uid(), type: 'image', x: 22, y: 22, w: 96, h: 96, data: String(reader.result) }; updateItems([...items, item]); setSelected(item.id); };
+    reader.onerror = () => notify('Gambar gagal dibaca. Coba file lain.');
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => notify('Format gambar tidak dapat dibuka.');
+      image.onload = () => {
+        const scale = Math.min(1, 1800 / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext('2d');
+        if (!context) { notify('Gambar tidak dapat diproses.'); return; }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const data = canvas.toDataURL('image/png');
+        const existing = items.find(item => item.id === selected && item.type === 'image');
+        if (existing) {
+          updateItems(items.map(item => item.id === existing.id ? { ...item, data } : item));
+          notify('Foto pada kartu berhasil diganti.');
+        } else {
+          const item: Item = { id: uid(), type: 'image', x: 22, y: 22, w: 92, h: 92, data };
+          updateItems([...items, item]);
+          setSelected(item.id);
+          notify('Foto ditambahkan. Sekarang geser foto langsung pada kartu.');
+        }
+      };
+      image.src = String(reader.result);
+    };
     reader.readAsDataURL(file);
   };
   const exportPdf = async () => {
@@ -227,7 +252,8 @@ export default function App() {
         {tab === 'design' ? <>{active ? <div className="inspector-content"><div className="inspector-title"><div><span className="eyebrow">PROPERTIES</span><h3>Atur elemen</h3></div><button className="icon-btn danger" title="Hapus elemen" onClick={() => {updateItems(items.filter(i=>i.id!==active.id));setSelected(null);}}><Trash2 size={17}/></button></div>
           {active.type === 'text' && <><label className="field-label">Isi teks</label><textarea value={active.text || ''} rows={3} onChange={e=>patchActive({text:e.target.value})}/><label className="field-label">Ukuran teks <b>{active.fontSize}px</b></label><input type="range" min="8" max="30" value={active.fontSize || 14} onChange={e=>patchActive({fontSize:Number(e.target.value)})}/><label className="field-label">Warna teks</label><div className="color-control"><input type="color" value={active.color || '#172d59'} onChange={e=>patchActive({color:e.target.value})}/><code>{active.color || '#172d59'}</code></div></>}
           {active.type === 'shape' && <><label className="field-label">Warna bentuk</label><div className="color-control"><input type="color" value={active.background || '#79a8ff'} onChange={e=>patchActive({background:e.target.value})}/><code>{active.background}</code></div><label className="field-label">Sudut membulat</label><input type="range" min="0" max="24" value={active.radius || 0} onChange={e=>patchActive({radius:Number(e.target.value)})}/></>}
-          {(active.type === 'image' || active.type === 'qr') && <div className="asset-note"><FileImage size={19}/><span>{active.type === 'qr' ? 'QR Code siap digunakan' : 'Gambar berhasil ditambahkan'}<small>Gunakan kontrol posisi dan ukuran di bawah.</small></span></div>}
+          {(active.type === 'image' || active.type === 'qr') && <div className="asset-note"><FileImage size={19}/><span>{active.type === 'qr' ? 'QR Code siap digunakan' : 'Foto siap diedit'}<small>Geser langsung pada kartu atau atur posisi di bawah.</small></span></div>}
+          {active.type === 'image' && <button className="duplicate-btn" onClick={() => fileRef.current?.click()}><ImagePlus size={15}/> Ganti foto</button>}
           <div className="field-divider"/><div className="field-label">Posisi & ukuran</div><div className="number-grid">{[['X',active.x,'x'],['Y',active.y,'y'],['W',active.w,'w'],['H',active.h,'h']].map(([label,value,key])=><label key={String(key)}><span>{label}</span><input type="number" min="0" max="340" value={value as number} onChange={e=>patchActive({[key as string]:Math.max(0,Math.min(340,Number(e.target.value)))} as Partial<Item>)}/></label>)}</div><button className="duplicate-btn" onClick={()=>{const copy={...active,id:uid(),x:Math.min(340-active.w,active.x+12),y:Math.min(214-active.h,active.y+12)};updateItems([...items,copy]);setSelected(copy.id);}}><Copy size={15}/> Duplikat elemen</button>
         </div> : <div className="empty-inspector"><div className="empty-icon"><Layers3/></div><h3>Pilih elemen</h3><p>Klik teks, foto, QR Code, atau bentuk di kartu untuk mengubah propertinya.</p></div>}</> : <div className="inspector-content"><span className="eyebrow">PRINT SETTINGS</span><h3>Ukuran kartu</h3><p className="muted-copy">CR80 adalah ukuran kartu yang umum digunakan untuk kartu PVC.</p><label className="field-label">Preset ukuran</label><select value={project.width === 85.6 && project.height === 53.98 ? 'cr80' : 'custom'} onChange={e=>{if(e.target.value==='cr80')setProject(p=>({...p,width:85.6,height:53.98}));}}><option value="cr80">CR80 · 85,60 × 53,98 mm</option><option value="custom">Ukuran kustom</option></select><div className="number-grid size-grid"><label><span>Lebar (mm)</span><input type="number" min="30" max="150" step="0.1" value={project.width} onChange={e=>setProject(p=>({...p,width:Number(e.target.value)}))}/></label><label><span>Tinggi (mm)</span><input type="number" min="20" max="100" step="0.1" value={project.height} onChange={e=>setProject(p=>({...p,height:Number(e.target.value)}))}/></label></div><div className="field-divider"/><label className="field-label">Latar sisi depan</label><div className="color-control"><input type="color" value={project.backgroundFront} onChange={e=>setProject(p=>({...p,backgroundFront:e.target.value}))}/><code>{project.backgroundFront}</code></div><label className="field-label">Latar sisi belakang</label><div className="color-control"><input type="color" value={project.backgroundBack} onChange={e=>setProject(p=>({...p,backgroundBack:e.target.value}))}/><code>{project.backgroundBack}</code></div><div className="print-warning"><CircleHelp size={17}/><p>Konfirmasi ukuran, bleed, orientasi, dan metode cetak dengan percetakan. PDF KartuLab dibuat pada ukuran halaman kartu, tanpa bleed tambahan.</p></div></div>}
       </aside>
