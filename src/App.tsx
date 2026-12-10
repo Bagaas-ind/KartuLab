@@ -36,8 +36,7 @@ const templateSpecs: TemplateSpec[] = [
  {id:'monogram',name:'Monogram Luxe',detail:'Minimal · warm ivory',bg:'#e9e2d5',back:'#f7f3eb',ink:'#292820',accent:'#8d7759',muted:'#766f63',brand:'M A I S O N',headline:'A. SURNAME',sub:'PERSONAL MEMBERSHIP',layout:'minimal'},
  {id:'wildwood',name:'Wildwood Community',detail:'Community · botanical green',bg:'#e7ebdf',back:'#f6f7f1',ink:'#263a2e',accent:'#617b56',muted:'#667565',brand:'WILDWOOD COMMUNITY',headline:'HELLO, NEIGHBOR.',sub:'LOCAL MEMBER  /  2026',layout:'community'},
  {id:'voyager',name:'Voyager Club',detail:'Travel · ocean teal',bg:'#123e47',back:'#eef5f3',ink:'#f2faf8',accent:'#e7bd79',muted:'#b6d3cf',brand:'VOYAGER  /  CLUB',headline:'THE WORLD IS OPEN.',sub:'EXPLORER SERIES  ·  01',layout:'travel'},
- {id:'heritage',name:'Heritage Profile',detail:'Classic · burgundy & cream',bg:'#552c37',back:'#f5eee7',ink:'#fff7ee',accent:'#d7b58b',muted:'#e1cfc0',brand:'HERITAGE SOCIETY',headline:'YOUR FULL NAME',sub:'EST. 2026  ·  MEMBER',layout:'classic'}
-
+ {id:'heritage',name:'Heritage Profile',detail:'Classic · burgundy & cream',bg:'#552c37',back:'#f5eee7',ink:'#fff7ee',accent:'#d7b58b',muted:'#e1cfc0',brand:'HERITAGE SOCIETY',headline:'YOUR FULL NAME',sub:'EST. 2026  ·  MEMBER',layout:'classic'},
  {id:'founder-connect',name:'Founder Connect',detail:'Executive · personal networking card',bg:'#101820',back:'#f3f0e8',ink:'#f6f2e9',accent:'#c6a66b',muted:'#b9c0c5',brand:'FOUNDER / PRIVATE OFFICE',headline:'YOUR FULL NAME',sub:'FOUNDER & CHIEF EXECUTIVE OFFICER',layout:'business'},
  {id:'northstar-profile',name:'Northstar Profile',detail:'Executive · refined personal brand',bg:'#e9e6df',back:'#f8f6f1',ink:'#202b35',accent:'#9b7652',muted:'#68747b',brand:'NORTHSTAR  /  ADVISORY',headline:'YOUR FULL NAME',sub:'FOUNDER  ·  ENTREPRENEUR',layout:'business'},
  {id:'lanyard-pro',name:'Lanyard Professional',detail:'Vertical badge · company & event identity',bg:'#132c36',back:'#f2f5f3',ink:'#f5f7f4',accent:'#5fc3b2',muted:'#b7d0ce',brand:'YOUR COMPANY',headline:'YOUR FULL NAME',sub:'DEPARTMENT  /  POSITION',orientation:'portrait',layout:'lanyard'},
@@ -163,7 +162,8 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
 };
 const templateCatalog=templateSpecs.map(makeTemplate);
 const designWidth = (p: Project) => p.width > p.height ? 340 : 214;
-const designHeight = (p: Project) => p.width > p.height ? 214 : 340;\nconst mm = (px: number, total: number, base: number) => px * total / base;
+const designHeight = (p: Project) => p.width > p.height ? 214 : 340;
+const mm = (px: number, total: number, base: number) => px * total / base;
 
 export default function App() {
   const [project, setProject] = useState<Project>(() => {
