@@ -85,7 +85,7 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
   front=[shape('green-panel',0,0,340,214,spec.bg),shape('leaf-a',254,17,60,90,spec.accent,30),shape('leaf-b',275,40,43,92,'#8b9b72',22),shape('bottom-band',0,174,340,40,spec.accent),text('brand',23,29,285,17,spec.brand,spec.accent,9),text('headline',23,76,290,34,spec.headline,spec.ink,19),text('sub',24,119,280,18,spec.sub,spec.muted,8),text('footer',23,187,285,15,'GROW TOGETHER  /  LOCAL MEMBERS',spec.bg,7)];
   back=commonBack;
  } else if(spec.layout==='travel'){
-  front=[shape('ocean-band',0,0,340,214,spec.bg),shape('sun',260,34,48,48,spec.accent,24),shape('horizon',0,125,340,3,spec.accent),shape('wave-1',0,133,340,26,'#1c5960',15),shape('wave-2',0,151,340,26,'#28717a',15),text('brand',22,26,280,17,spec.brand,spec.accent,9),text('headline',22,75,310,35,spec.ink,18),text('sub',22,178,290,18,spec.muted,8)];
+  front=[shape('ocean-band',0,0,340,214,spec.bg),shape('sun',260,34,48,48,spec.accent,24),shape('horizon',0,125,340,3,spec.accent),shape('wave-1',0,133,340,26,'#1c5960',15),shape('wave-2',0,151,340,26,'#28717a',15),text('brand',22,26,280,17,spec.brand,spec.accent,9),text('headline',22,75,310,35,spec.headline,spec.ink,18),text('sub',22,178,290,18,spec.sub,spec.muted,8)];
   back=commonBack;
  }
  const project:Project={name:spec.name,width:85.6,height:53.98,backgroundFront:spec.bg,backgroundBack:spec.back,front,back};
