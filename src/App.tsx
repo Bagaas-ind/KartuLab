@@ -21,6 +21,8 @@ const initial: Project = {
     { id: 'back-foot', type: 'text', x: 20, y: 165, w: 260, h: 18, text: 'CREATE YOUR CARD. MAKE IT REAL.', color: '#64748b', fontSize: 9 }
   ]
 };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const templateCatalog: { id: string; name: string; detail: string; swatch: string; project: Project }[] = [
   { id: 'minimal', name: 'Minimal Blue', detail: 'Membership · 2 sisi', swatch: 'linear-gradient(120deg,#172d59 50%,#79a8ff 50%)', project: clone(initial) },
   { id: 'charcoal', name: 'Charcoal', detail: 'Clean · modern', swatch: 'linear-gradient(120deg,#20242c 50%,#f7f4ed 50%)', project: { ...clone(initial), backgroundFront: '#20242c', backgroundBack: '#f7f4ed', front: clone(initial.front).map(i => ({...i, color: '#f7f4ed', background: i.type === 'shape' ? '#d6c9a8' : i.background})) } },
@@ -75,8 +77,6 @@ const templateCatalog: { id: string; name: string; detail: string; swatch: strin
     {id:'cb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL CREATIVE CARD',color:'#8b9184',fontSize:8}
   ] } }
 ];
-const uid = () => Math.random().toString(36).slice(2, 10);
-const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const mm = (px: number, total: number) => px * total / 340;
 
 export default function App() {
