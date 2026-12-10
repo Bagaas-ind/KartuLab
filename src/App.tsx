@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { jsPDF } from 'jspdf';
+import QRCode from 'qrcode';
+import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, ChevronDown, CircleHelp, Copy, Download, FileImage, FlipHorizontal2, ImagePlus, Layers3, LayoutTemplate, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Trash2, Type, Upload, WandSparkles } from 'lucide-react';
+
+type Side = 'front' | 'back';
+type Item = { id: string; type: 'text' | 'shape' | 'image' | 'qr'; x: number; y: number; w: number; h: number; text?: string; color?: string; background?: string; data?: string; fontSize?: number; radius?: number };
+type Project = { name: string; width: number; height: number; front: Item[]; back: Item[]; backgroundFront: string; backgroundBack: string };
+const initial: Project = {
+  name: 'Kartu Member Saya', width: 85.6, height: 53.98,
+  backgroundFront: '#172d59', backgroundBack: '#f4f6fb',
+  front: [
+    { id: 'brand', type: 'text', x: 22, y: 24, w: 210, h: 28, text: 'KARTULAB CLUB', color: '#ffffff', fontSize: 17 },
+    { id: 'member', type: 'text', x: 22, y: 66, w: 240, h: 34, text: 'NAMA ANGGOTA', color: '#ffffff', fontSize: 22 },
+    { id: 'number', type: 'text', x: 22, y: 108, w: 210, h: 20, text: 'MEMBER ID  ·  KL-2026-001', color: '#c8d7f7', fontSize: 10 },
+    { id: 'accent', type: 'shape', x: 22, y: 157, w: 95, h: 5, background: '#79a8ff', radius: 3 }
+  ],
+  back: [
+    { id: 'back-title', type: 'text', x: 20, y: 22, w: 280, h: 24, text: 'KARTULAB MEMBERSHIP', color: '#172d59', fontSize: 15 },
+    { id: 'back-copy', type: 'text', x: 20, y: 58, w: 270, h: 54, text: 'Kartu ini merupakan contoh desain pribadi.\nBukan identitas resmi atau alat pembayaran.', color: '#475569', fontSize: 10 },
+    { id: 'back-foot', type: 'text', x: 20, y: 165, w: 260, h: 18, text: 'CREATE YOUR CARD. MAKE IT REAL.', color: '#64748b', fontSize: 9 }
+  ]
+};
+const uid = () => Math.random().toString(36).slice(2, 10);
+const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+const mm = (px: number, total: number) => px * total / 340;
+
+export default function App() {
+  const [project, setProject] = useState<Project>(() => {
+    try { const saved = localStorage.getItem('kartulab-project-v1'); return saved ? JSON.parse(saved) as Project : clone(initial); } catch { return clone(initial); }
+  });
+  const [side, setSide] = useState<Side>('front');
+  const [selected, setSelected] = useState<string | null>('member');
+  const [tab, setTab] = useState<'design' | 'settings'>('design');
+  const [toast, setToast] = useState('');
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const items = side === 'front' ? project.front : project.back;
+  const active = items.find(item => item.id === selected) ?? null;
+  const cardRatio = project.width / project.height;
+  const previewHeight = 214;
+  const previewWidth = previewHeight * cardRatio;
+
+  useEffect(() => { const handler = (e: Event) => { e.preventDefault(); setInstallPrompt(e); }; window.addEventListener('beforeinstallprompt', handler); return () => window.removeEventListener('beforeinstallprompt', handler); }, []);
+  useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); }, [toast]);
+  const updateItems = (next: Item[]) => setProject(p => ({ ...p, [side]: next }));
+  const patchActive = (patch: Partial<Item>) => { if (!active) return; updateItems(items.map(item => item.id === active.id ? { ...item, ...patch } : item)); };
+  const addItem = (type: Item['type']) => {
+    const base: Item = { id: uid(), type, x: 22, y: 22, w: type === 'shape' ? 110 : 190, h: type === 'shape' ? 48 : 30, color: '#172d59', background: '#79a8ff', fontSize: 16, text: type === 'text' ? 'Teks baru' : undefined, data: undefined, radius: 10 };
+    if (type === 'qr') { base.w = 78; base.h = 78; base.data = 'https://example.com/member'; }
+    if (type === 'image') { base.w = 92; base.h = 92; }
+    updateItems([...items, base]); setSelected(base.id);
+  };
+  const notify = (message: string) => setToast(message);
+  const saveProject = () => { localStorage.setItem('kartulab-project-v1', JSON.stringify(project)); notify('Desain tersimpan di perangkat ini.'); };
+  const resetProject = () => { if (!window.confirm('Mulai desain baru? Perubahan yang belum disimpan akan diganti.')) return; setProject(clone(initial)); setSide('front'); setSelected('member'); };
+  const uploadImage = (file?: File) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { notify('Pilih file gambar yang valid.'); return; }
+    if (file.size > 5 * 1024 * 1024) { notify('Ukuran gambar maksimal 5 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { const item: Item = { id: uid(), type: 'image', x: 22, y: 22, w: 96, h: 96, data: String(reader.result) }; updateItems([...items, item]); setSelected(item.id); };
+    reader.readAsDataURL(file);
+  };
+  const exportPdf = async () => {
+    try {
+      const pdf = new jsPDF({ orientation: project.width >= project.height ? 'landscape' : 'portrait', unit: 'mm', format: [project.width, project.height], compress: true });
+      for (const [index, key] of (['front', 'back'] as Side[]).entries()) {
+        if (index > 0) pdf.addPage([project.width, project.height], project.width >= project.height ? 'landscape' : 'portrait');
+        pdf.setFillColor(...hexRgb(key === 'front' ? project.backgroundFront : project.backgroundBack));
+        pdf.rect(0, 0, project.width, project.height, 'F');
+        for (const item of project[key]) {
+          const x = mm(item.x, project.width), y = mm(item.y, project.height);
+          const w = mm(item.w, project.width), h = mm(item.h, project.height);
+          if (item.type === 'shape') {
+            pdf.setFillColor(...hexRgb(item.background || '#79a8ff'));
+            pdf.roundedRect(x, y, w, h, mm(item.radius || 0, project.width), mm(item.radius || 0, project.width), 'F');
+          } else if (item.type === 'text') {
+            pdf.setTextColor(...hexRgb(item.color || '#172d59'));
+            pdf.setFont('helvetica', 'normal');
+            pdf.setFontSize(Math.max(5, (item.fontSize || 14) * 0.72));
+            const lines = pdf.splitTextToSize(item.text || '', Math.max(8, w));
+            pdf.text(lines, x, y + Math.min(h * 0.72, (item.fontSize || 14) * 0.35));
+          } else if (item.data) {
+            pdf.addImage(item.data, 'AUTO', x, y, w, h, undefined, 'FAST');
+          }
+        }
+      }
+      pdf.save('kartulab-kartu-siap-cetak.pdf');
+      notify('PDF dua sisi berhasil dibuat. Periksa ukuran halaman sebelum mencetak.');
+    } catch (error) { console.error(error); notify('PDF gagal dibuat. Coba periksa gambar atau desain.'); }
+  };
+  const addQr = async () => {
+    const value = window.prompt('Masukkan teks atau tautan untuk QR Code:', 'https://example.com/member');
+    if (!value) return;
+    try { const data = await QRCode.toDataURL(value, { margin: 1, width: 400, errorCorrectionLevel: 'M' }); const item: Item = { id: uid(), type: 'qr', x: 242, y: 112, w: 72, h: 72, data }; updateItems([...items, item]); setSelected(item.id); }
+    catch { notify('QR Code tidak dapat dibuat.'); }
+  };
+  const cardStyle = useMemo(() => ({ width: previewWidth, height: previewHeight, background: side === 'front' ? project.backgroundFront : project.backgroundBack }), [previewWidth, side, project.backgroundFront, project.backgroundBack]);
+  return <div className="app-shell">
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Layers3 size={19}/></span><span>Kartu<span>Lab</span><small> CARD DESIGN STUDIO</small></span></a><div className="top-actions"><span className="save-state"><span/> Tersimpan lokal</span><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/> Simpan</button><button className="btn btn-primary" onClick={exportPdf}><Download size={16}/> Ekspor PDF</button></div></header>
+    <main className="workspace">
+      <aside className="left-panel"><div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h2>Editor kartu</h2></div><button className="icon-btn" title="Mulai desain baru" onClick={resetProject}><Plus size={18}/></button></div>
+        <div className="project-field"><label>Nama project</label><input value={project.name} onChange={e => setProject(p => ({...p,name:e.target.value}))}/></div>
+        <div className="side-switch"><button className={side === 'front' ? 'chosen' : ''} onClick={() => {setSide('front');setSelected(null);}}><span>01</span> Depan</button><button className={side === 'back' ? 'chosen' : ''} onClick={() => {setSide('back');setSelected(null);}}><span>02</span> Belakang</button></div>
+        <div className="tool-section"><div className="section-label">TAMBAHKAN ELEMEN</div><div className="tool-grid">
+          <button onClick={() => addItem('text')}><Type/><span>Teks</span></button><button onClick={() => fileRef.current?.click()}><ImagePlus/><span>Foto</span></button><button onClick={addQr}><QrCode/><span>QR Code</span></button><button onClick={() => addItem('shape')}><Shapes/><span>Bentuk</span></button>
+          <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => uploadImage(e.target.files?.[0])}/>
+        </div></div>
+        <div className="tool-section templates"><div className="section-label">MULAI DARI TEMPLATE</div><button className="template-row" onClick={() => {setProject(clone(initial));setSide('front');setSelected('member');notify('Template minimal biru diterapkan.')}}><span className="template-swatch blue-swatch"/> <span><b>Minimal Blue</b><small>Membership · 2 sisi</small></span><ChevronDown size={16}/></button><button className="template-row" onClick={() => {setProject({...clone(initial),backgroundFront:'#20242c',backgroundBack:'#f7f4ed'});notify('Tema charcoal diterapkan.')}}><span className="template-swatch dark-swatch"/> <span><b>Charcoal</b><small>Clean · modern</small></span><ChevronDown size={16}/></button></div>
+        <div className="panel-bottom"><div className="tip-card"><Sparkles size={17}/><div><b>Tips desain</b><p>Jaga teks penting tetap jauh dari tepi kartu agar aman saat dipotong.</p></div></div><div className="local-note">Project disimpan di browser perangkat ini.</div></div>
+      </aside>
+      <section className="canvas-area"><div className="canvas-head"><div><span className="eyebrow">LIVE CANVAS</span><h1>{side === 'front' ? 'Sisi depan' : 'Sisi belakang'} <span>· {project.width} × {project.height} mm</span></h1></div><div className="canvas-actions"><button className="btn btn-quiet" onClick={() => setSide(side === 'front' ? 'back' : 'front')}><ArrowLeftRight size={16}/> Balik sisi</button><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/></button></div></div>
+        <div className="canvas-stage"><div className="canvas-hint"><span className="hint-dot"/> PREVIEW SKALA VISUAL <span>·</span> CR80</div><div className="card-wrap"><div className="card" style={cardStyle}>
+          {items.map(item => <div key={item.id} onClick={() => setSelected(item.id)} className={'card-item '+(selected === item.id ? 'item-selected' : '')} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',color:item.color,background:item.type === 'shape' ? item.background : 'transparent',borderRadius:item.radius ? item.radius/340*100+'cqw' : undefined,fontSize:(item.fontSize || 14)/340*100+'cqw'}}>{item.type === 'text' ? item.text : item.type === 'image' || item.type === 'qr' ? <img src={item.data} alt={item.type === 'qr' ? 'QR code' : 'Foto kartu'}/> : null}</div>)}
+        </div></div><div className="canvas-caption"><span><span className="status-dot"/> Semua perubahan tampil langsung</span><span>Rasio {project.width === 85.6 && project.height === 53.98 ? 'CR80 standar' : 'custom'}</span></div></div>
+        <div className="canvas-footer"><div className="side-thumbs"><button className={side === 'front' ? 'thumb active' : 'thumb'} onClick={() => setSide('front')}><span className="mini-card front-mini">KL</span><span>Depan</span></button><button className={side === 'back' ? 'thumb active' : 'thumb'} onClick={() => setSide('back')}><span className="mini-card back-mini">INFO</span><span>Belakang</span></button></div><div className="footer-actions"><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/> Simpan project</button><button className="btn btn-primary" onClick={exportPdf}><ArrowDownToLine size={16}/> Download PDF</button></div></div>
+      </section>
+      <aside className="right-panel"><div className="inspector-tabs"><button className={tab === 'design' ? 'selected-tab' : ''} onClick={() => setTab('design')}><WandSparkles size={15}/> Desain</button><button className={tab === 'settings' ? 'selected-tab' : ''} onClick={() => setTab('settings')}><Settings2 size={15}/> Ukuran</button></div>
+        {tab === 'design' ? <>{active ? <div className="inspector-content"><div className="inspector-title"><div><span className="eyebrow">PROPERTIES</span><h3>Atur elemen</h3></div><button className="icon-btn danger" title="Hapus elemen" onClick={() => {updateItems(items.filter(i=>i.id!==active.id));setSelected(null);}}><Trash2 size={17}/></button></div>
+          {active.type === 'text' && <><label className="field-label">Isi teks</label><textarea value={active.text || ''} rows={3} onChange={e=>patchActive({text:e.target.value})}/><label className="field-label">Ukuran teks <b>{active.fontSize}px</b></label><input type="range" min="8" max="30" value={active.fontSize || 14} onChange={e=>patchActive({fontSize:Number(e.target.value)})}/><label className="field-label">Warna teks</label><div className="color-control"><input type="color" value={active.color || '#172d59'} onChange={e=>patchActive({color:e.target.value})}/><code>{active.color || '#172d59'}</code></div></>}
+          {active.type === 'shape' && <><label className="field-label">Warna bentuk</label><div className="color-control"><input type="color" value={active.background || '#79a8ff'} onChange={e=>patchActive({background:e.target.value})}/><code>{active.background}</code></div><label className="field-label">Sudut membulat</label><input type="range" min="0" max="24" value={active.radius || 0} onChange={e=>patchActive({radius:Number(e.target.value)})}/></>}
+          {(active.type === 'image' || active.type === 'qr') && <div className="asset-note"><FileImage size={19}/><span>{active.type === 'qr' ? 'QR Code siap digunakan' : 'Gambar berhasil ditambahkan'}<small>Gunakan kontrol posisi dan ukuran di bawah.</small></span></div>}
+          <div className="field-divider"/><div className="field-label">Posisi & ukuran</div><div className="number-grid">{[['X',active.x,'x'],['Y',active.y,'y'],['W',active.w,'w'],['H',active.h,'h']].map(([label,value,key])=><label key={String(key)}><span>{label}</span><input type="number" min="0" max="340" value={value as number} onChange={e=>patchActive({[key as string]:Math.max(0,Math.min(340,Number(e.target.value)))} as Partial<Item>)}/></label>)}</div><button className="duplicate-btn" onClick={()=>{const copy={...active,id:uid(),x:Math.min(340-active.w,active.x+12),y:Math.min(214-active.h,active.y+12)};updateItems([...items,copy]);setSelected(copy.id);}}><Copy size={15}/> Duplikat elemen</button>
+        </div> : <div className="empty-inspector"><div className="empty-icon"><Layers3/></div><h3>Pilih elemen</h3><p>Klik teks, foto, QR Code, atau bentuk di kartu untuk mengubah propertinya.</p></div>}</> : <div className="inspector-content"><span className="eyebrow">PRINT SETTINGS</span><h3>Ukuran kartu</h3><p className="muted-copy">CR80 adalah ukuran kartu yang umum digunakan untuk kartu PVC.</p><label className="field-label">Preset ukuran</label><select value={project.width === 85.6 && project.height === 53.98 ? 'cr80' : 'custom'} onChange={e=>{if(e.target.value==='cr80')setProject(p=>({...p,width:85.6,height:53.98}));}}><option value="cr80">CR80 · 85,60 × 53,98 mm</option><option value="custom">Ukuran kustom</option></select><div className="number-grid size-grid"><label><span>Lebar (mm)</span><input type="number" min="30" max="150" step="0.1" value={project.width} onChange={e=>setProject(p=>({...p,width:Number(e.target.value)}))}/></label><label><span>Tinggi (mm)</span><input type="number" min="20" max="100" step="0.1" value={project.height} onChange={e=>setProject(p=>({...p,height:Number(e.target.value)}))}/></label></div><div className="field-divider"/><label className="field-label">Latar sisi depan</label><div className="color-control"><input type="color" value={project.backgroundFront} onChange={e=>setProject(p=>({...p,backgroundFront:e.target.value}))}/><code>{project.backgroundFront}</code></div><label className="field-label">Latar sisi belakang</label><div className="color-control"><input type="color" value={project.backgroundBack} onChange={e=>setProject(p=>({...p,backgroundBack:e.target.value}))}/><code>{project.backgroundBack}</code></div><div className="print-warning"><CircleHelp size={17}/><p>Konfirmasi ukuran, bleed, orientasi, dan metode cetak dengan percetakan. PDF KartuLab dibuat pada ukuran halaman kartu, tanpa bleed tambahan.</p></div></div>}
+      </aside>
+    </main>
+    {toast && <div className="toast"><BadgeCheck size={17}/>{toast}</div>}
+    {installPrompt && <button className="install-fab" onClick={async()=>{await installPrompt.prompt();setInstallPrompt(null);}}><Download size={16}/> Instal KartuLab</button>}
+    <footer className="app-footer">KartuLab <span>·</span> Desain kartu untuk kebutuhan kreatif dan personal.</footer>
+  </div>;
+}
+function hexRgb(hex: string): [number,number,number] { const clean=hex.replace('#',''); const full=clean.length===3?clean.split('').map(c=>c+c).join(''):clean; const value=parseInt(full,16); return [(value>>16)&255,(value>>8)&255,value&255]; }
