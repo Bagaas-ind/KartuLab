@@ -1,0 +1,10 @@
+# Keep GitHub Linguist classification aligned with the actual source files.
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+*.css linguist-language=CSS
+*.html linguist-language=HTML
+*.json linguist-language=JSON
+*.yml linguist-language=YAML
+*.yaml linguist-language=YAML
+*.webmanifest linguist-language=JSON
+*.svg linguist-language=SVG
