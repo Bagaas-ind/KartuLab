@@ -23,7 +23,7 @@ const initial: Project = {
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-type TemplateSpec = { id:string; name:string; detail:string; bg:string; back:string; ink:string; accent:string; muted:string; brand:string; headline:string; sub:string; layout:'editorial'|'portrait'|'split'|'minimal'|'event'|'sport'|'tech'|'loyalty'|'classic'|'community'|'travel'|'corporate' };
+type TemplateSpec = { id:string; name:string; detail:string; bg:string; back:string; ink:string; accent:string; muted:string; brand:string; headline:string; sub:string; orientation?:'landscape'|'portrait'; layout:'editorial'|'portrait'|'split'|'minimal'|'event'|'sport'|'tech'|'loyalty'|'classic'|'community'|'travel'|'corporate'|'business'|'lanyard'|'license' };
 const templateSpecs: TemplateSpec[] = [
  {id:'obsidian',name:'Obsidian Executive',detail:'Premium · charcoal & champagne',bg:'#17191d',back:'#f2eee6',ink:'#f5f0e6',accent:'#c7a66a',muted:'#b8b1a5',brand:'PRIVATE MEMBERS CLUB',headline:'YOUR NAME',sub:'EXECUTIVE MEMBER  /  001',layout:'editorial'},
  {id:'alpine',name:'Alpine Corporate',detail:'Business · structured blue',bg:'#edf2f8',back:'#f7f9fc',ink:'#152c4c',accent:'#3974b9',muted:'#667d98',brand:'NORTH / STUDIO',headline:'YOUR NAME',sub:'STRATEGY & OPERATIONS',layout:'corporate'},
@@ -37,6 +37,12 @@ const templateSpecs: TemplateSpec[] = [
  {id:'wildwood',name:'Wildwood Community',detail:'Community · botanical green',bg:'#e7ebdf',back:'#f6f7f1',ink:'#263a2e',accent:'#617b56',muted:'#667565',brand:'WILDWOOD COMMUNITY',headline:'HELLO, NEIGHBOR.',sub:'LOCAL MEMBER  /  2026',layout:'community'},
  {id:'voyager',name:'Voyager Club',detail:'Travel · ocean teal',bg:'#123e47',back:'#eef5f3',ink:'#f2faf8',accent:'#e7bd79',muted:'#b6d3cf',brand:'VOYAGER  /  CLUB',headline:'THE WORLD IS OPEN.',sub:'EXPLORER SERIES  ·  01',layout:'travel'},
  {id:'heritage',name:'Heritage Profile',detail:'Classic · burgundy & cream',bg:'#552c37',back:'#f5eee7',ink:'#fff7ee',accent:'#d7b58b',muted:'#e1cfc0',brand:'HERITAGE SOCIETY',headline:'YOUR FULL NAME',sub:'EST. 2026  ·  MEMBER',layout:'classic'}
+
+ {id:'founder-connect',name:'Founder Connect',detail:'Executive · personal networking card',bg:'#101820',back:'#f3f0e8',ink:'#f6f2e9',accent:'#c6a66b',muted:'#b9c0c5',brand:'FOUNDER / PRIVATE OFFICE',headline:'YOUR FULL NAME',sub:'FOUNDER & CHIEF EXECUTIVE OFFICER',layout:'business'},
+ {id:'northstar-profile',name:'Northstar Profile',detail:'Executive · refined personal brand',bg:'#e9e6df',back:'#f8f6f1',ink:'#202b35',accent:'#9b7652',muted:'#68747b',brand:'NORTHSTAR  /  ADVISORY',headline:'YOUR FULL NAME',sub:'FOUNDER  ·  ENTREPRENEUR',layout:'business'},
+ {id:'lanyard-pro',name:'Lanyard Professional',detail:'Vertical badge · company & event identity',bg:'#132c36',back:'#f2f5f3',ink:'#f5f7f4',accent:'#5fc3b2',muted:'#b7d0ce',brand:'YOUR COMPANY',headline:'YOUR FULL NAME',sub:'DEPARTMENT  /  POSITION',orientation:'portrait',layout:'lanyard'},
+ {id:'personal-id',name:'Personal ID Profile',detail:'Structured ID layout · personal use',bg:'#e7edf2',back:'#f8fafb',ink:'#1b2e43',accent:'#3e6d91',muted:'#62758a',brand:'PERSONAL PROFILE',headline:'YOUR FULL NAME',sub:'IDENTITY CARD  /  SAMPLE',orientation:'portrait',layout:'license'},
+ {id:'creative-founder',name:'Creative Founder',detail:'Creative business · bold personal brand',bg:'#25202c',back:'#f5eee7',ink:'#fff8ef',accent:'#e49b70',muted:'#d0bdb2',brand:'INDEPENDENT  /  STUDIO',headline:'YOUR NAME',sub:'CREATIVE DIRECTOR  ·  FOUNDER',layout:'business'}
 ];
 const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;swatch:string;project:Project} => {
  const id=spec.id;
@@ -88,11 +94,75 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
   front=[shape('ocean-band',0,0,340,214,spec.bg),shape('sun',260,34,48,48,spec.accent,24),shape('horizon',0,125,340,3,spec.accent),shape('wave-1',0,133,340,26,'#1c5960',15),shape('wave-2',0,151,340,26,'#28717a',15),text('brand',22,26,280,17,spec.brand,spec.accent,9),text('headline',22,75,310,35,spec.headline,spec.ink,18),text('sub',22,178,290,18,spec.sub,spec.muted,8)];
   back=commonBack;
  }
- const project:Project={name:spec.name,width:85.6,height:53.98,backgroundFront:spec.bg,backgroundBack:spec.back,front,back};
+ if(spec.layout==='business'){
+  front=[
+   shape('business-top',0,0,340,9,spec.accent),
+   shape('business-photo-frame',24,38,91,122,spec.accent,8),
+   text('business-photo-label',31,91,77,16,'YOUR PHOTO',spec.bg,8),
+   text('business-brand',135,35,184,18,spec.brand,spec.accent,8),
+   text('business-name',135,68,190,38,spec.headline,spec.ink,19),
+   text('business-role',136,111,184,29,spec.sub,spec.muted,8),
+   shape('business-rule',136,151,66,2,spec.accent),
+   text('business-contact',136,164,185,33,'hello@yourbrand.com\nwww.yourbrand.com',spec.muted,7),
+   shape('business-corner',309,190,31,24,spec.accent)
+  ];
+  back=[
+   shape('business-back-top',0,0,340,8,spec.accent),
+   text('business-back-brand',24,29,290,20,spec.brand,spec.ink,11),
+   text('business-back-tagline',24,62,290,25,'BUILDING IDEAS. CONNECTING PEOPLE.',spec.muted,8),
+   shape('business-back-rule',24,105,292,1,spec.accent),
+   text('business-back-contact',24,126,290,44,'Email  /  hello@yourbrand.com\nWebsite  /  yourbrand.com\nLinkedIn  /  linkedin.com/in/yourname',spec.ink,9),
+   text('business-back-note',24,190,290,12,'PERSONAL NETWORKING CARD',spec.muted,7)
+  ];
+ } else if(spec.layout==='lanyard'){
+  front=[
+   shape('lanyard-header',0,0,214,58,spec.bg),
+   shape('lanyard-notch',87,8,40,5,spec.accent,3),
+   text('lanyard-brand',18,27,178,18,spec.brand,spec.accent,9),
+   shape('lanyard-photo-frame',52,77,110,112,spec.accent,9),
+   text('lanyard-photo-label',61,124,92,16,'YOUR PHOTO',spec.bg,8),
+   text('lanyard-name',12,207,190,34,spec.headline,spec.ink,13),
+   text('lanyard-role',12,247,190,30,spec.sub,spec.muted,8),
+   shape('lanyard-footer',0,300,214,40,spec.accent),
+   text('lanyard-footer-text',12,313,190,15,'TEAM  /  MEMBER  /  2026',spec.bg,8)
+  ];
+  back=[
+   shape('lanyard-back-header',0,0,214,58,spec.accent),
+   text('lanyard-back-brand',16,23,180,18,spec.bg, spec.bg,9),
+   text('lanyard-back-title',16,86,180,22,'CONTACT DETAILS',spec.ink,12),
+   text('lanyard-back-copy',16,125,182,72,'Name  /  Your full name\nRole  /  Your position\nEmail  /  hello@company.com\nWebsite  /  company.com',spec.muted,8),
+   shape('lanyard-back-rule',16,226,182,2,spec.accent),
+   text('lanyard-back-note',16,245,184,32,'PLEASE RETURN TO THE\nORGANIZER IF FOUND',spec.ink,8),
+   text('lanyard-disclaimer',16,316,184,12,'SAMPLE PERSONAL BADGE',spec.muted,7)
+  ];
+ } else if(spec.layout==='license'){
+  front=[
+   shape('license-header',0,0,214,48,spec.bg),
+   shape('license-accent',0,48,214,5,spec.accent),
+   text('license-title',14,17,186,18,spec.accent, '#ffffff',9),
+   shape('license-photo-frame',14,72,72,94,spec.accent,5),
+   text('license-photo-label',19,111,62,14,'PHOTO',spec.bg,7),
+   text('license-name-label',98,76,100,12,'FULL NAME',spec.muted,6),
+   text('license-name',98,91,105,31,spec.ink,13),
+   text('license-id-label',98,132,100,12,'PROFILE NO.',spec.muted,6),
+   text('license-id',98,146,105,16,'KL-000001',spec.ink,9),
+   shape('license-rule',14,184,186,1,spec.accent),
+   text('license-disclaimer',14,195,188,12,'PERSONAL DESIGN  ·  SAMPLE ONLY',spec.muted,6)
+  ];
+  back=[
+   shape('license-back-top',0,0,214,12,spec.accent),
+   text('license-back-title',14,36,186,22,'PROFILE INFORMATION',spec.ink,11),
+   text('license-back-copy',14,82,186,100,'Name  /  Your full name\nCity  /  Your city\nOrganization  /  Your company\nPosition  /  Your role\nWebsite  /  yourwebsite.com',spec.muted,8),
+   shape('license-back-rule',14,224,186,1,spec.accent),
+   text('license-back-note',14,244,186,48,'THIS IS A PERSONAL DESIGN TEMPLATE.\nNOT A GOVERNMENT OR OFFICIAL ID.',spec.ink,7)
+  ];
+ }
+ const isPortrait=spec.orientation==='portrait';
+ const project:Project={name:spec.name,width:isPortrait?53.98:85.6,height:isPortrait?85.6:53.98,backgroundFront:spec.bg,backgroundBack:spec.back,front,back};
  return {id,name:spec.name,detail:spec.detail,swatch:'linear-gradient(135deg,'+spec.bg+' 0%, '+spec.accent+' 100%)',project};
 };
 const templateCatalog=templateSpecs.map(makeTemplate);
-const mm = (px: number, total: number) => px * total / 340;
+const designWidth = (p: Project) => p.width > p.height ? 340 : 214;\nconst designHeight = (p: Project) => p.width > p.height ? 214 : 340;\nconst mm = (px: number, total: number, base: number) => px * total / base;
 
 export default function App() {
   const [project, setProject] = useState<Project>(() => {
@@ -130,7 +200,7 @@ export default function App() {
       setProject(current => ({
         ...current,
         [drag.side]: current[drag.side].map(item => item.id === drag.id
-          ? { ...item, x: Math.max(0, Math.min(340 - item.w, drag.originX + dx)), y: Math.max(0, Math.min(214 - item.h, drag.originY + dy)) }
+          ? { ...item, x: Math.max(0, Math.min(designWidth(current) - item.w, drag.originX + dx)), y: Math.max(0, Math.min(designHeight(current) - item.h, drag.originY + dy)) }
           : item)
       }));
     };
@@ -205,7 +275,7 @@ export default function App() {
           const w = mm(item.w, project.width), h = item.h * project.height / 214;
           if (item.type === 'shape') {
             pdf.setFillColor(...hexRgb(item.background || '#79a8ff'));
-            pdf.roundedRect(x, y, w, h, mm(item.radius || 0, project.width), mm(item.radius || 0, project.width), 'F');
+            pdf.roundedRect(x, y, w, h, mm(item.radius || 0, project.width, baseW), mm(item.radius || 0, project.width, baseW), 'F');
           } else if (item.type === 'text') {
             pdf.setTextColor(...hexRgb(item.color || '#172d59'));
             pdf.setFont('helvetica', 'normal');
@@ -238,12 +308,12 @@ export default function App() {
           <button onClick={() => addItem('text')}><Type/><span>Teks</span></button><button onClick={() => fileRef.current?.click()}><ImagePlus/><span>Foto</span></button><button onClick={addQr}><QrCode/><span>QR Code</span></button><button onClick={() => addItem('shape')}><Shapes/><span>Bentuk</span></button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => uploadImage(e.target.files?.[0])}/>
         </div></div>
-        <div className="tool-section templates"><div className="section-label">TEMPLATE KARTU</div><button className="open-template-picker" onClick={()=>setShowTemplatePicker(true)}><Layers3 size={17}/><span><b>Lihat semua template</b><small>12 desain dengan gaya visual berbeda</small></span><Plus size={16}/></button></div>
+        <div className="tool-section templates"><div className="section-label">TEMPLATE KARTU</div><button className="open-template-picker" onClick={()=>setShowTemplatePicker(true)}><Layers3 size={17}/><span><b>Lihat semua template</b><small>17 desain profesional · horizontal & vertical</small></span><Plus size={16}/></button></div>
         <div className="panel-bottom"><div className="tip-card"><Sparkles size={17}/><div><b>Tips desain</b><p>Jaga teks penting tetap jauh dari tepi kartu agar aman saat dipotong.</p></div></div><div className="local-note">Project disimpan di browser perangkat ini.</div></div>
       </aside>
       <section className="canvas-area"><div className="canvas-head"><div><span className="eyebrow">LIVE CANVAS</span><h1>{side === 'front' ? 'Sisi depan' : 'Sisi belakang'} <span>· {project.width} × {project.height} mm</span></h1></div><div className="canvas-actions"><button className="btn btn-quiet" onClick={() => setSide(side === 'front' ? 'back' : 'front')}><ArrowLeftRight size={16}/> Balik sisi</button><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/></button></div></div>
         <div className="canvas-stage"><div className="canvas-hint"><span className="hint-dot"/> PREVIEW SKALA VISUAL <span>·</span> CR80</div><div className="card-wrap"><div ref={cardRef} className="card" style={cardStyle}>
-          {items.map(item => <div key={item.id} onPointerDown={event => { event.preventDefault(); event.stopPropagation(); setSelected(item.id); dragRef.current = { id:item.id, side, pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, originX:item.x, originY:item.y }; }} onClick={() => setSelected(item.id)} className={'card-item '+(selected === item.id ? 'item-selected' : '')} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',color:item.color,background:item.type === 'shape' ? item.background : 'transparent',borderRadius:item.radius ? item.radius/340*100+'cqw' : undefined,fontSize:(item.fontSize || 14)/340*100+'cqw',touchAction:'none',userSelect:'none'}}>{item.type === 'text' ? item.text : item.type === 'image' || item.type === 'qr' ? <img src={item.data} alt={item.type === 'qr' ? 'QR code' : 'Foto kartu'}/> : null}</div>)}
+          {items.map(item => <div key={item.id} onPointerDown={event => { event.preventDefault(); event.stopPropagation(); setSelected(item.id); dragRef.current = { id:item.id, side, pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, originX:item.x, originY:item.y }; }} onClick={() => setSelected(item.id)} className={'card-item '+(selected === item.id ? 'item-selected' : '')} style={{left:item.x/baseWidth*100+'%',top:item.y/baseHeight*100+'%',width:item.w/baseWidth*100+'%',height:item.h/baseHeight*100+'%',color:item.color,background:item.type === 'shape' ? item.background : 'transparent',borderRadius:item.radius ? item.radius/340*100+'cqw' : undefined,fontSize:(item.fontSize || 14)/340*100+'cqw',touchAction:'none',userSelect:'none'}}>{item.type === 'text' ? item.text : item.type === 'image' || item.type === 'qr' ? <img src={item.data} alt={item.type === 'qr' ? 'QR code' : 'Foto kartu'}/> : null}</div>)}
         </div></div><div className="canvas-caption"><span><span className="status-dot"/> Pilih elemen lalu geser langsung pada kartu</span><span>Rasio {project.width === 85.6 && project.height === 53.98 ? 'CR80 standar' : 'custom'}</span></div></div>
         <div className="canvas-footer"><div className="side-thumbs"><button className={side === 'front' ? 'thumb active' : 'thumb'} onClick={() => setSide('front')}><span className="mini-card front-mini">KL</span><span>Depan</span></button><button className={side === 'back' ? 'thumb active' : 'thumb'} onClick={() => setSide('back')}><span className="mini-card back-mini">INFO</span><span>Belakang</span></button></div><div className="footer-actions"><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/> Simpan project</button><button className="btn btn-primary" onClick={exportPdf}><ArrowDownToLine size={16}/> Download PDF</button></div></div>
       </section>
@@ -257,7 +327,7 @@ export default function App() {
         </div> : <div className="empty-inspector"><div className="empty-icon"><Layers3/></div><h3>Pilih elemen</h3><p>Klik teks, foto, QR Code, atau bentuk di kartu untuk mengubah propertinya.</p></div>}</> : <div className="inspector-content"><span className="eyebrow">PRINT SETTINGS</span><h3>Ukuran kartu</h3><p className="muted-copy">CR80 adalah ukuran kartu yang umum digunakan untuk kartu PVC.</p><label className="field-label">Preset ukuran</label><select value={project.width === 85.6 && project.height === 53.98 ? 'cr80' : 'custom'} onChange={e=>{if(e.target.value==='cr80')setProject(p=>({...p,width:85.6,height:53.98}));}}><option value="cr80">CR80 · 85,60 × 53,98 mm</option><option value="custom">Ukuran kustom</option></select><div className="number-grid size-grid"><label><span>Lebar (mm)</span><input type="number" min="30" max="150" step="0.1" value={project.width} onChange={e=>setProject(p=>({...p,width:Number(e.target.value)}))}/></label><label><span>Tinggi (mm)</span><input type="number" min="20" max="100" step="0.1" value={project.height} onChange={e=>setProject(p=>({...p,height:Number(e.target.value)}))}/></label></div><div className="field-divider"/><label className="field-label">Latar sisi depan</label><div className="color-control"><input type="color" value={project.backgroundFront} onChange={e=>setProject(p=>({...p,backgroundFront:e.target.value}))}/><code>{project.backgroundFront}</code></div><label className="field-label">Latar sisi belakang</label><div className="color-control"><input type="color" value={project.backgroundBack} onChange={e=>setProject(p=>({...p,backgroundBack:e.target.value}))}/><code>{project.backgroundBack}</code></div><div className="print-warning"><CircleHelp size={17}/><p>Konfirmasi ukuran, bleed, orientasi, dan metode cetak dengan percetakan. PDF KartuLab dibuat pada ukuran halaman kartu, tanpa bleed tambahan.</p></div></div>}
       </aside>
     </main>
-    {showTemplatePicker && <div className="template-overlay" role="dialog" aria-modal="true" aria-label="Pilih template kartu"><div className="template-modal"><div className="template-modal-head"><div><span className="eyebrow">KARTULAB DESIGN LIBRARY</span><h2>Pilih Template Kartu</h2><p>Mulai dari layout yang sudah dirancang. Ubah foto, teks, warna, dan detail sesuai kebutuhan.</p></div><button className="icon-btn" aria-label="Tutup galeri" onClick={()=>setShowTemplatePicker(false)}>×</button></div><div className="template-modal-grid"><button className="template-choice create-choice" onClick={()=>{setProject(clone(initial));setSide('front');setSelected(null);setShowTemplatePicker(false);}}><div className="template-thumb blank-thumb"><div className="blank-card-icon"><Plus size={26}/></div><span>Mulai dari kosong</span></div><b>Create New Card</b><small>Desain dari awal</small></button>{templateCatalog.map(template=><button key={template.id} className="template-choice" onClick={()=>{setProject(clone(template.project));setSide('front');setSelected(null);setShowTemplatePicker(false);notify('Template '+template.name+' diterapkan.');}}><div className="template-thumb"><div className="template-card-preview" style={{background:template.project.backgroundFront}}>{template.project.front.map(item=>item.type==='text'?<span key={item.id} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',color:item.color,fontSize:Math.max(3,(item.fontSize||10)*.22)+'px'}}>{item.text}</span>:item.type==='shape'?<i key={item.id} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',background:item.background,borderRadius:2}}/>:null)}<em>SAMPLE DESIGN</em></div></div><b>{template.name}</b><small>{template.detail}</small></button>)}</div><div className="template-modal-foot"><span><span className="status-dot"/> Template dapat diedit setelah dipilih</span><button className="btn btn-quiet" onClick={()=>setShowTemplatePicker(false)}>Tutup</button></div></div></div>}
+    {showTemplatePicker && <div className="template-overlay" role="dialog" aria-modal="true" aria-label="Pilih template kartu"><div className="template-modal"><div className="template-modal-head"><div><span className="eyebrow">KARTULAB DESIGN LIBRARY</span><h2>Pilih Template Kartu</h2><p>Mulai dari layout yang sudah dirancang. Ubah foto, teks, warna, dan detail sesuai kebutuhan.</p></div><button className="icon-btn" aria-label="Tutup galeri" onClick={()=>setShowTemplatePicker(false)}>×</button></div><div className="template-modal-grid"><button className="template-choice create-choice" onClick={()=>{setProject(clone(initial));setSide('front');setSelected(null);setShowTemplatePicker(false);}}><div className="template-thumb blank-thumb"><div className="blank-card-icon"><Plus size={26}/></div><span>Mulai dari kosong</span></div><b>Create New Card</b><small>Desain dari awal</small></button>{templateCatalog.map(template=><button key={template.id} className="template-choice" onClick={()=>{setProject(clone(template.project));setSide('front');setSelected(null);setShowTemplatePicker(false);notify('Template '+template.name+' diterapkan.');}}><div className="template-thumb"><div className="template-card-preview" style={{background:template.project.backgroundFront}}>{template.project.front.map(item=>item.type==='text'?<span key={item.id} style={{left:item.x/(template.project.width>template.project.height?340:214)*100+'%',top:item.y/(template.project.width>template.project.height?214:340)*100+'%',width:item.w/(template.project.width>template.project.height?340:214)*100+'%',height:item.h/(template.project.width>template.project.height?214:340)*100+'%',color:item.color,fontSize:Math.max(3,(item.fontSize||10)*.22)+'px'}}>{item.text}</span>:item.type==='shape'?<i key={item.id} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',background:item.background,borderRadius:2}}/>:null)}<em>SAMPLE DESIGN</em></div></div><b>{template.name}</b><small>{template.detail}</small></button>)}</div><div className="template-modal-foot"><span><span className="status-dot"/> Template dapat diedit setelah dipilih</span><button className="btn btn-quiet" onClick={()=>setShowTemplatePicker(false)}>Tutup</button></div></div></div>}
     {toast && <div className="toast"><BadgeCheck size={17}/>{toast}</div>}
     {installPrompt && <button className="install-fab" onClick={async()=>{await installPrompt.prompt();setInstallPrompt(null);}}><Download size={16}/> Instal KartuLab</button>}
     <footer className="app-footer">KartuLab <span>·</span> Desain kartu untuk kebutuhan kreatif dan personal.</footer>
