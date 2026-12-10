@@ -170,10 +170,18 @@ export default function App() {
         if (!context) { notify('Gambar tidak dapat diproses.'); return; }
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const data = canvas.toDataURL('image/png');
-        const existing = items.find(item => item.id === selected && (item.type === 'image' || item.type === 'shape'));
+        const selectedItem = items.find(item => item.id === selected);
+        const placeholder = selectedItem?.type === 'text' && selectedItem.text === 'YOUR PHOTO'
+          ? items.find(item => item.id === selectedItem.id.replace('-photo-label', '-photo-frame'))
+          : undefined;
+        const existing = items.find(item => item.id === selected && (item.type === 'image' || item.type === 'shape')) || placeholder;
         if (existing) {
-          updateItems(items.map(item => item.id === existing.id ? { ...item, type: 'image', data, background: undefined } : item));
-          notify('Foto ditempatkan pada area yang dipilih.');
+          const next = items
+            .filter(item => !(placeholder && item.id === selectedItem?.id))
+            .map(item => item.id === existing.id ? { ...item, type: 'image' as const, data, background: undefined } : item);
+          updateItems(next);
+          setSelected(existing.id);
+          notify('Foto ditempatkan pada area template.');
         } else {
           const item: Item = { id: uid(), type: 'image', x: 22, y: 22, w: 92, h: 92, data };
           updateItems([...items, item]);
