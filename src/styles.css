@@ -85,3 +85,56 @@ body,.app-shell{background:#f3f5f8;color:#18243a}
 .template-modal-foot{border-color:#e3e8ef}
 @media(max-width:1100px){.workspace{grid-template-columns:225px minmax(360px,1fr)}}
 @media(max-width:700px){.topbar{height:64px}.left-panel{background:#fff}.canvas-area{background:#f3f5f8}.canvas-stage{min-height:340px}.right-panel{background:#fff}.template-thumb{height:100px}}
+
+/* Theme system: soft light and Oreo charcoal */
+.app-shell{--page:#f1f3f6;--panel:#ffffff;--panel-soft:#f7f8fa;--line:#e2e6ec;--text:#263247;--muted:#7c8798;--accent:#536fca;--accent-soft:#edf1fc;background:var(--page);color:var(--text);min-height:100vh;transition:background .2s,color .2s}
+.app-shell[data-theme="light"]{--page:#f1f2f4;--panel:#fafafa;--panel-soft:#f4f5f7;--line:#e1e3e8;--text:#303744;--muted:#858d9a;--accent:#6579b7;--accent-soft:#edf0f8}
+.app-shell[data-theme="dark"]{--page:#101114;--panel:#191a1f;--panel-soft:#202127;--line:#303139;--text:#f0f0f2;--muted:#a0a1aa;--accent:#a9b9f4;--accent-soft:#292d3a}
+.theme-toggle{height:37px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel-soft);color:var(--text);font-size:11px;font-weight:650;cursor:pointer;white-space:nowrap}
+.theme-toggle:hover{border-color:var(--accent);background:var(--accent-soft)}
+.app-shell[data-theme="dark"] .topbar,.app-shell[data-theme="dark"] .left-panel,.app-shell[data-theme="dark"] .right-panel{background:var(--panel);border-color:var(--line);color:var(--text)}
+.app-shell[data-theme="dark"] .topbar{box-shadow:0 2px 12px #0003}
+.app-shell[data-theme="dark"] .brand,.app-shell[data-theme="dark"] .panel-heading h2,.app-shell[data-theme="dark"] .inspector-title h3,.app-shell[data-theme="dark"] .inspector-content h3{color:var(--text)}
+.app-shell[data-theme="dark"] .brand small,.app-shell[data-theme="dark"] .eyebrow,.app-shell[data-theme="dark"] .section-label,.app-shell[data-theme="dark"] .save-state,.app-shell[data-theme="dark"] .local-note{color:var(--muted)}
+.app-shell[data-theme="dark"] .canvas-area,.app-shell[data-theme="dark"] .app-footer{background:var(--page);color:var(--muted)}
+.app-shell[data-theme="dark"] .canvas-head h1{color:var(--text)}
+.app-shell[data-theme="dark"] .canvas-stage{background-color:#191a1f;background-image:radial-gradient(#363841 1px,transparent 1px);border-color:#303139;box-shadow:0 10px 28px #0004}
+.app-shell[data-theme="dark"] .canvas-caption,.app-shell[data-theme="dark"] .canvas-hint{color:#a1a2aa}
+.app-shell[data-theme="dark"] .side-switch{background:#111216;border-color:#303139}
+.app-shell[data-theme="dark"] .side-switch button{color:#a1a2aa}
+.app-shell[data-theme="dark"] .side-switch button.chosen{background:#30313a;color:#dce2ff;box-shadow:none}
+.app-shell[data-theme="dark"] .tool-grid button,.app-shell[data-theme="dark"] .duplicate-btn,.app-shell[data-theme="dark"] .icon-btn,.app-shell[data-theme="dark"] .btn-quiet{background:#222329;border-color:#383941;color:#d6d7dc}
+.app-shell[data-theme="dark"] .tool-grid button svg{color:#b4c2fa}
+.app-shell[data-theme="dark"] .tool-grid button:hover,.app-shell[data-theme="dark"] .duplicate-btn:hover{background:#2d2e36;border-color:#626b8b;color:#fff}
+.app-shell[data-theme="dark"] .open-template-picker{background:#252834;border-color:#3d4356;color:#bdc9ff}
+.app-shell[data-theme="dark"] .open-template-picker b{color:#eceef5}
+.app-shell[data-theme="dark"] .open-template-picker small{color:#a3a8b6}
+.app-shell[data-theme="dark"] .tip-card{background:#242733;border-color:#3c4254;color:#bdc9ff}
+.app-shell[data-theme="dark"] .tip-card b{color:#eceef5}
+.app-shell[data-theme="dark"] .tip-card p{color:#aeb3c0}
+.app-shell[data-theme="dark"] .project-field input,.app-shell[data-theme="dark"] .inspector-content textarea,.app-shell[data-theme="dark"] .inspector-content select,.app-shell[data-theme="dark"] .number-grid input{background:#111216;border-color:#383941;color:#e9e9ed}
+.app-shell[data-theme="dark"] .project-field label,.app-shell[data-theme="dark"] .field-label,.app-shell[data-theme="dark"] .number-grid label span{color:#b0b1ba}
+.app-shell[data-theme="dark"] .field-divider,.app-shell[data-theme="dark"] .inspector-tabs{border-color:#303139;background:#303139}
+.app-shell[data-theme="dark"] .inspector-tabs button{color:#a0a1aa}
+.app-shell[data-theme="dark"] .inspector-tabs button.selected-tab{color:#c6d0ff;border-bottom-color:#9eaff2}
+.app-shell[data-theme="dark"] .asset-note{background:#252a39;border-color:#414a65;color:#c0cbff}
+.app-shell[data-theme="dark"] .asset-note span{color:#e0e3ee}
+.app-shell[data-theme="dark"] .asset-note small{color:#aeb4c3}
+.app-shell[data-theme="dark"] .empty-inspector,.app-shell[data-theme="dark"] .muted-copy{color:#a0a1aa}
+.app-shell[data-theme="dark"] .empty-inspector h3{color:#eceef5}
+.app-shell[data-theme="dark"] .empty-icon{background:#292d3a;color:#bdc9ff}
+.app-shell[data-theme="dark"] .print-warning{background:#302a20;border-color:#54472e;color:#e4c27e}
+.app-shell[data-theme="dark"] .print-warning p{color:#d0c09c}
+.app-shell[data-theme="dark"] .btn-primary{background:#536fc9;border-color:#536fc9;color:#fff}
+.app-shell[data-theme="dark"] .template-overlay{background:#090a0dcc}
+.app-shell[data-theme="dark"] .template-modal{background:#1b1c22;border-color:#383941;color:#f0f0f2}
+.app-shell[data-theme="dark"] .template-modal-head h2,.app-shell[data-theme="dark"] .template-choice>b{color:#f0f0f2}
+.app-shell[data-theme="dark"] .template-modal-head p,.app-shell[data-theme="dark"] .template-choice>small,.app-shell[data-theme="dark"] .template-modal-foot>span{color:#a0a1aa}
+.app-shell[data-theme="dark"] .template-choice{background:#23242b;border-color:#383941;color:#e7e7eb}
+.app-shell[data-theme="dark"] .template-thumb{background:linear-gradient(135deg,#2b2c34,#22232a)}
+.app-shell[data-theme="dark"] .blank-thumb{background:#242b28;border-color:#526c5b}
+.app-shell[data-theme="dark"] .template-modal-foot{border-color:#383941}
+.app-shell[data-theme="dark"] .template-modal-head .icon-btn{background:#272830;border-color:#42434c;color:#eee}
+.app-shell[data-theme="dark"] .toast{background:#e9edf8;color:#252b3b}
+.app-shell[data-theme="dark"] .install-fab{background:#536fc9;border-color:#879be2}
+@media(max-width:700px){.theme-toggle{width:36px;padding:0;justify-content:center}.theme-toggle span{display:none}}
