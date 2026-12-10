@@ -76,7 +76,33 @@ const templateCatalog: { id: string; name: string; detail: string; swatch: strin
     {id:'cb2',type:'text',x:20,y:65,w:280,h:60,text:'Portfolio: example.com\nInstagram: @yourhandle\nEmail: hello@example.com',color:'#58645d',fontSize:11},
     {id:'cb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL CREATIVE CARD',color:'#8b9184',fontSize:8}
   ] } }
-];
+];;
+templateCatalog.push(
+  ...[
+    {id:'civic',name:'Civic Blue',detail:'Profile · blue classic',bg:'#eef4fa',accent:'#2367a8',title:'PROFILE CARD',person:'YOUR NAME',meta:'MEMBER · 0001'},
+    {id:'coral',name:'Coral Studio',detail:'Creative · warm red',bg:'#fff1ec',accent:'#c94e42',title:'CREATIVE PASS',person:'YOUR NAME',meta:'ARTIST · DESIGNER'},
+    {id:'olive',name:'Olive Member',detail:'Community · natural',bg:'#f2f3e8',accent:'#596b3d',title:'COMMUNITY CARD',person:'MEMBER NAME',meta:'ACTIVE MEMBER'},
+    {id:'mono',name:'Mono Executive',detail:'Business · monochrome',bg:'#e9edf1',accent:'#26313d',title:'EXECUTIVE PROFILE',person:'YOUR NAME',meta:'BUSINESS NETWORK'},
+    {id:'violet',name:'Violet Access',detail:'Access · modern',bg:'#f2edff',accent:'#6947a5',title:'ACCESS MEMBER',person:'YOUR NAME',meta:'LEVEL 01 · SAMPLE'}
+  ].map((v,index)=>({
+    id:v.id,name:v.name,detail:v.detail,swatch:'linear-gradient(120deg,'+v.accent+' 50%,'+v.bg+' 50%)',
+    project:{...clone(initial),name:v.name,backgroundFront:v.bg,backgroundBack:'#ffffff',
+      front:[
+        {id:v.id+'-bar',type:'shape',x:0,y:0,w:340,h:31,background:v.accent,radius:0},
+        {id:v.id+'-title',type:'text',x:15,y:8,w:290,h:18,text:v.title,color:'#ffffff',fontSize:11},
+        {id:v.id+'-photo',type:'shape',x:18,y:52,w:76,h:91,background:v.accent,radius:4},
+        {id:v.id+'-name',type:'text',x:108,y:64,w:210,h:28,text:v.person,color:'#26313d',fontSize:16},
+        {id:v.id+'-meta',type:'text',x:108,y:100,w:210,h:20,text:v.meta,color:v.accent,fontSize:10},
+        {id:v.id+'-id',type:'text',x:18,y:171,w:300,h:16,text:'KARTULAB SAMPLE · NOT AN OFFICIAL ID',color:v.accent,fontSize:8}
+      ],
+      back:[
+        {id:v.id+'-backtitle',type:'text',x:18,y:24,w:300,h:25,text:'CARD INFORMATION',color:v.accent,fontSize:15},
+        {id:v.id+'-backcopy',type:'text',x:18,y:65,w:300,h:65,text:'This is a sample creative card layout.\nReplace this information with your own content.',color:'#485568',fontSize:11},
+        {id:v.id+'-backfoot',type:'text',x:18,y:171,w:300,h:16,text:'PERSONAL DESIGN TEMPLATE',color:v.accent,fontSize:8}
+      ]
+    }
+  }))
+);
 const mm = (px: number, total: number) => px * total / 340;
 
 export default function App() {
@@ -163,7 +189,7 @@ export default function App() {
           <button onClick={() => addItem('text')}><Type/><span>Teks</span></button><button onClick={() => fileRef.current?.click()}><ImagePlus/><span>Foto</span></button><button onClick={addQr}><QrCode/><span>QR Code</span></button><button onClick={() => addItem('shape')}><Shapes/><span>Bentuk</span></button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => uploadImage(e.target.files?.[0])}/>
         </div></div>
-        <div className="tool-section templates"><div className="section-label">TEMPLATE KARTU</div><button className="open-template-picker" onClick={()=>setShowTemplatePicker(true)}><Layers3 size={17}/><span><b>Lihat semua template</b><small>Jelajahi 7 desain kartu</small></span><Plus size={16}/></button></div>
+        <div className="tool-section templates"><div className="section-label">TEMPLATE KARTU</div><button className="open-template-picker" onClick={()=>setShowTemplatePicker(true)}><Layers3 size={17}/><span><b>Lihat semua template</b><small>Jelajahi 12 desain kartu</small></span><Plus size={16}/></button></div>
         <div className="panel-bottom"><div className="tip-card"><Sparkles size={17}/><div><b>Tips desain</b><p>Jaga teks penting tetap jauh dari tepi kartu agar aman saat dipotong.</p></div></div><div className="local-note">Project disimpan di browser perangkat ini.</div></div>
       </aside>
       <section className="canvas-area"><div className="canvas-head"><div><span className="eyebrow">LIVE CANVAS</span><h1>{side === 'front' ? 'Sisi depan' : 'Sisi belakang'} <span>· {project.width} × {project.height} mm</span></h1></div><div className="canvas-actions"><button className="btn btn-quiet" onClick={() => setSide(side === 'front' ? 'back' : 'front')}><ArrowLeftRight size={16}/> Balik sisi</button><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/></button></div></div>
