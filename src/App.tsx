@@ -128,7 +128,7 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
   ];
   back=[
    shape('lanyard-back-header',0,0,214,58,spec.accent),
-   text('lanyard-back-brand',16,23,180,18,spec.bg, spec.bg,9),
+   text('lanyard-back-brand',16,23,180,18,spec.brand, '#ffffff',9),
    text('lanyard-back-title',16,86,180,22,'CONTACT DETAILS',spec.ink,12),
    text('lanyard-back-copy',16,125,182,72,'Name  /  Your full name\nRole  /  Your position\nEmail  /  hello@company.com\nWebsite  /  company.com',spec.muted,8),
    shape('lanyard-back-rule',16,226,182,2,spec.accent),
@@ -139,7 +139,7 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
   front=[
    shape('license-header',0,0,214,48,spec.bg),
    shape('license-accent',0,48,214,5,spec.accent),
-   text('license-title',14,17,186,18,spec.accent, '#ffffff',9),
+   text('license-title',14,17,186,18,spec.brand, '#ffffff',9),
    shape('license-photo-frame',14,72,72,94,spec.accent,5),
    text('license-photo-label',19,111,62,14,'PHOTO',spec.bg,7),
    text('license-name-label',98,76,100,12,'FULL NAME',spec.muted,6),
@@ -162,7 +162,8 @@ const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;s
  return {id,name:spec.name,detail:spec.detail,swatch:'linear-gradient(135deg,'+spec.bg+' 0%, '+spec.accent+' 100%)',project};
 };
 const templateCatalog=templateSpecs.map(makeTemplate);
-const designWidth = (p: Project) => p.width > p.height ? 340 : 214;\nconst designHeight = (p: Project) => p.width > p.height ? 214 : 340;\nconst mm = (px: number, total: number, base: number) => px * total / base;
+const designWidth = (p: Project) => p.width > p.height ? 340 : 214;
+const designHeight = (p: Project) => p.width > p.height ? 214 : 340;\nconst mm = (px: number, total: number, base: number) => px * total / base;
 
 export default function App() {
   const [project, setProject] = useState<Project>(() => {
@@ -182,8 +183,10 @@ export default function App() {
   const items = side === 'front' ? project.front : project.back;
   const active = items.find(item => item.id === selected) ?? null;
   const cardRatio = project.width / project.height;
-  const previewHeight = 214;
+  const previewHeight = project.width > project.height ? 214 : 340;
   const previewWidth = previewHeight * cardRatio;
+  const baseWidth = designWidth(project);
+  const baseHeight = designHeight(project);
 
   useEffect(() => { const handler = (e: Event) => { e.preventDefault(); setInstallPrompt(e); }; window.addEventListener('beforeinstallprompt', handler); return () => window.removeEventListener('beforeinstallprompt', handler); }, []);
   useEffect(() => { try { localStorage.setItem('kartulab-project-v1', JSON.stringify(project)); } catch (error) { console.warn('KartuLab local save unavailable', error); } }, [project]);
@@ -195,8 +198,8 @@ export default function App() {
       if (!drag || !card || drag.pointerId !== event.pointerId) return;
       const rect = card.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const dx = (event.clientX - drag.startX) * 340 / rect.width;
-      const dy = (event.clientY - drag.startY) * 214 / rect.height;
+      const dx = (event.clientX - drag.startX) * designWidth(project) / rect.width;
+      const dy = (event.clientY - drag.startY) * designHeight(project) / rect.height;
       setProject(current => ({
         ...current,
         [drag.side]: current[drag.side].map(item => item.id === drag.id
@@ -209,7 +212,7 @@ export default function App() {
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
     return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
-  }, []);
+  }, [project.width, project.height]);
 
   const updateItems = (next: Item[]) => setProject(p => ({ ...p, [side]: next }));
   const patchActive = (patch: Partial<Item>) => { if (!active) return; updateItems(items.map(item => item.id === active.id ? { ...item, ...patch } : item)); };
@@ -271,8 +274,9 @@ export default function App() {
         pdf.setFillColor(...hexRgb(key === 'front' ? project.backgroundFront : project.backgroundBack));
         pdf.rect(0, 0, project.width, project.height, 'F');
         for (const item of project[key]) {
-          const x = mm(item.x, project.width), y = item.y * project.height / 214;
-          const w = mm(item.w, project.width), h = item.h * project.height / 214;
+          const baseW = designWidth(project), baseH = designHeight(project);
+          const x = mm(item.x, project.width, baseW), y = item.y * project.height / baseH;
+          const w = mm(item.w, project.width, baseW), h = item.h * project.height / baseH;
           if (item.type === 'shape') {
             pdf.setFillColor(...hexRgb(item.background || '#79a8ff'));
             pdf.roundedRect(x, y, w, h, mm(item.radius || 0, project.width, baseW), mm(item.radius || 0, project.width, baseW), 'F');
@@ -327,7 +331,7 @@ export default function App() {
         </div> : <div className="empty-inspector"><div className="empty-icon"><Layers3/></div><h3>Pilih elemen</h3><p>Klik teks, foto, QR Code, atau bentuk di kartu untuk mengubah propertinya.</p></div>}</> : <div className="inspector-content"><span className="eyebrow">PRINT SETTINGS</span><h3>Ukuran kartu</h3><p className="muted-copy">CR80 adalah ukuran kartu yang umum digunakan untuk kartu PVC.</p><label className="field-label">Preset ukuran</label><select value={project.width === 85.6 && project.height === 53.98 ? 'cr80' : 'custom'} onChange={e=>{if(e.target.value==='cr80')setProject(p=>({...p,width:85.6,height:53.98}));}}><option value="cr80">CR80 · 85,60 × 53,98 mm</option><option value="custom">Ukuran kustom</option></select><div className="number-grid size-grid"><label><span>Lebar (mm)</span><input type="number" min="30" max="150" step="0.1" value={project.width} onChange={e=>setProject(p=>({...p,width:Number(e.target.value)}))}/></label><label><span>Tinggi (mm)</span><input type="number" min="20" max="100" step="0.1" value={project.height} onChange={e=>setProject(p=>({...p,height:Number(e.target.value)}))}/></label></div><div className="field-divider"/><label className="field-label">Latar sisi depan</label><div className="color-control"><input type="color" value={project.backgroundFront} onChange={e=>setProject(p=>({...p,backgroundFront:e.target.value}))}/><code>{project.backgroundFront}</code></div><label className="field-label">Latar sisi belakang</label><div className="color-control"><input type="color" value={project.backgroundBack} onChange={e=>setProject(p=>({...p,backgroundBack:e.target.value}))}/><code>{project.backgroundBack}</code></div><div className="print-warning"><CircleHelp size={17}/><p>Konfirmasi ukuran, bleed, orientasi, dan metode cetak dengan percetakan. PDF KartuLab dibuat pada ukuran halaman kartu, tanpa bleed tambahan.</p></div></div>}
       </aside>
     </main>
-    {showTemplatePicker && <div className="template-overlay" role="dialog" aria-modal="true" aria-label="Pilih template kartu"><div className="template-modal"><div className="template-modal-head"><div><span className="eyebrow">KARTULAB DESIGN LIBRARY</span><h2>Pilih Template Kartu</h2><p>Mulai dari layout yang sudah dirancang. Ubah foto, teks, warna, dan detail sesuai kebutuhan.</p></div><button className="icon-btn" aria-label="Tutup galeri" onClick={()=>setShowTemplatePicker(false)}>×</button></div><div className="template-modal-grid"><button className="template-choice create-choice" onClick={()=>{setProject(clone(initial));setSide('front');setSelected(null);setShowTemplatePicker(false);}}><div className="template-thumb blank-thumb"><div className="blank-card-icon"><Plus size={26}/></div><span>Mulai dari kosong</span></div><b>Create New Card</b><small>Desain dari awal</small></button>{templateCatalog.map(template=><button key={template.id} className="template-choice" onClick={()=>{setProject(clone(template.project));setSide('front');setSelected(null);setShowTemplatePicker(false);notify('Template '+template.name+' diterapkan.');}}><div className="template-thumb"><div className="template-card-preview" style={{background:template.project.backgroundFront}}>{template.project.front.map(item=>item.type==='text'?<span key={item.id} style={{left:item.x/(template.project.width>template.project.height?340:214)*100+'%',top:item.y/(template.project.width>template.project.height?214:340)*100+'%',width:item.w/(template.project.width>template.project.height?340:214)*100+'%',height:item.h/(template.project.width>template.project.height?214:340)*100+'%',color:item.color,fontSize:Math.max(3,(item.fontSize||10)*.22)+'px'}}>{item.text}</span>:item.type==='shape'?<i key={item.id} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',background:item.background,borderRadius:2}}/>:null)}<em>SAMPLE DESIGN</em></div></div><b>{template.name}</b><small>{template.detail}</small></button>)}</div><div className="template-modal-foot"><span><span className="status-dot"/> Template dapat diedit setelah dipilih</span><button className="btn btn-quiet" onClick={()=>setShowTemplatePicker(false)}>Tutup</button></div></div></div>}
+    {showTemplatePicker && <div className="template-overlay" role="dialog" aria-modal="true" aria-label="Pilih template kartu"><div className="template-modal"><div className="template-modal-head"><div><span className="eyebrow">KARTULAB DESIGN LIBRARY</span><h2>Pilih Template Kartu</h2><p>Mulai dari layout yang sudah dirancang. Ubah foto, teks, warna, dan detail sesuai kebutuhan.</p></div><button className="icon-btn" aria-label="Tutup galeri" onClick={()=>setShowTemplatePicker(false)}>×</button></div><div className="template-modal-grid"><button className="template-choice create-choice" onClick={()=>{setProject(clone(initial));setSide('front');setSelected(null);setShowTemplatePicker(false);}}><div className="template-thumb blank-thumb"><div className="blank-card-icon"><Plus size={26}/></div><span>Mulai dari kosong</span></div><b>Create New Card</b><small>Desain dari awal</small></button>{templateCatalog.map(template=><button key={template.id} className="template-choice" onClick={()=>{setProject(clone(template.project));setSide('front');setSelected(null);setShowTemplatePicker(false);notify('Template '+template.name+' diterapkan.');}}><div className="template-thumb"><div className="template-card-preview" style={{background:template.project.backgroundFront}}>{template.project.front.map(item=>item.type==='text'?<span key={item.id} style={{left:item.x/(template.project.width>template.project.height?340:214)*100+'%',top:item.y/(template.project.width>template.project.height?214:340)*100+'%',width:item.w/(template.project.width>template.project.height?340:214)*100+'%',height:item.h/(template.project.width>template.project.height?214:340)*100+'%',color:item.color,fontSize:Math.max(3,(item.fontSize||10)*.22)+'px'}}>{item.text}</span>:item.type==='shape'?<i key={item.id} style={{left:item.x/baseWidth*100+'%',top:item.y/baseHeight*100+'%',width:item.w/baseWidth*100+'%',height:item.h/baseHeight*100+'%',background:item.background,borderRadius:2}}/>:null)}<em>SAMPLE DESIGN</em></div></div><b>{template.name}</b><small>{template.detail}</small></button>)}</div><div className="template-modal-foot"><span><span className="status-dot"/> Template dapat diedit setelah dipilih</span><button className="btn btn-quiet" onClick={()=>setShowTemplatePicker(false)}>Tutup</button></div></div></div>}
     {toast && <div className="toast"><BadgeCheck size={17}/>{toast}</div>}
     {installPrompt && <button className="install-fab" onClick={async()=>{await installPrompt.prompt();setInstallPrompt(null);}}><Download size={16}/> Instal KartuLab</button>}
     <footer className="app-footer">KartuLab <span>·</span> Desain kartu untuk kebutuhan kreatif dan personal.</footer>
