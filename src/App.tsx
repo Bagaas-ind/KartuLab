@@ -23,103 +23,75 @@ const initial: Project = {
 };
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
-const templateCatalog: { id: string; name: string; detail: string; swatch: string; project: Project }[] = [
-  { id: 'minimal', name: 'Minimal Blue', detail: 'Membership · 2 sisi', swatch: 'linear-gradient(120deg,#172d59 50%,#79a8ff 50%)', project: clone(initial) },
-  { id: 'charcoal', name: 'Charcoal', detail: 'Clean · modern', swatch: 'linear-gradient(120deg,#20242c 50%,#f7f4ed 50%)', project: { ...clone(initial), backgroundFront: '#20242c', backgroundBack: '#f7f4ed', front: clone(initial.front).map(i => ({...i, color: '#f7f4ed', background: i.type === 'shape' ? '#d6c9a8' : i.background})) } },
-  { id: 'student', name: 'Student ID', detail: 'Pelajar · akademik', swatch: 'linear-gradient(120deg,#123d36 50%,#75c9a5 50%)', project: { ...clone(initial), name: 'Student Card', backgroundFront: '#123d36', backgroundBack: '#f4faf7', front: [
-    {id:'s1',type:'text',x:20,y:18,w:290,h:22,text:'STUDENT IDENTIFICATION',color:'#b7e7d4',fontSize:10},
-    {id:'s2',type:'shape',x:20,y:55,w:62,h:82,background:'#75c9a5',radius:7},
-    {id:'s3',type:'text',x:96,y:59,w:210,h:30,text:'NAMA SISWA',color:'#ffffff',fontSize:19},
-    {id:'s4',type:'text',x:96,y:94,w:205,h:20,text:'NIM · 2026-0001',color:'#b7e7d4',fontSize:11},
-    {id:'s5',type:'text',x:20,y:164,w:290,h:17,text:'KARTULAB CAMPUS · SAMPLE DESIGN',color:'#b7e7d4',fontSize:8}
-  ], back: [
-    {id:'sb1',type:'text',x:20,y:24,w:290,h:24,text:'INFORMASI KARTU',color:'#123d36',fontSize:15},
-    {id:'sb2',type:'text',x:20,y:62,w:285,h:65,text:'Nama Institusi\nProgram Studi\nTahun Akademik 2026/2027',color:'#405e55',fontSize:11},
-    {id:'sb3',type:'text',x:20,y:165,w:290,h:17,text:'CONTOH DESAIN · BUKAN IDENTITAS RESMI',color:'#71877e',fontSize:8}
-  ] } },
-  { id: 'loyalty', name: 'Loyalty Card', detail: 'Pelanggan · reward', swatch: 'linear-gradient(120deg,#4a286e 50%,#d9b8ff 50%)', project: { ...clone(initial), name: 'Loyalty Card', backgroundFront: '#392253', backgroundBack: '#f8f3fc', front: [
-    {id:'l1',type:'text',x:22,y:25,w:290,h:27,text:'GOOD FRIENDS CLUB',color:'#f5eaff',fontSize:18},
-    {id:'l2',type:'text',x:22,y:68,w:270,h:30,text:'MEMBER NAME',color:'#d9b8ff',fontSize:20},
-    {id:'l3',type:'text',x:22,y:111,w:270,h:19,text:'COLLECT POINTS · GET REWARDS',color:'#f5eaff',fontSize:9},
-    {id:'l4',type:'shape',x:22,y:162,w:85,h:5,background:'#d9b8ff',radius:3}
-  ], back: [
-    {id:'lb1',type:'text',x:20,y:25,w:290,h:25,text:'YOUR REWARDS',color:'#392253',fontSize:16},
-    {id:'lb2',type:'text',x:20,y:65,w:280,h:58,text:'Member ID: KL-000123\nPoints: 120\nValid for this sample program',color:'#655477',fontSize:11},
-    {id:'lb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL CREATIVE TEMPLATE',color:'#8b7b9d',fontSize:8}
-  ] } },
-  { id: 'event', name: 'Event Pass', detail: 'Acara · akses masuk', swatch: 'linear-gradient(120deg,#17233d 50%,#f4a261 50%)', project: { ...clone(initial), name: 'Event Pass', backgroundFront: '#17233d', backgroundBack: '#fff7ed', front: [
-    {id:'e1',type:'text',x:20,y:22,w:290,h:20,text:'SPECIAL EVENT',color:'#f4a261',fontSize:11},
-    {id:'e2',type:'text',x:20,y:58,w:290,h:44,text:'CREATIVE\nNIGHT 2026',color:'#ffffff',fontSize:22},
-    {id:'e3',type:'text',x:20,y:142,w:280,h:20,text:'GENERAL ADMISSION · PASS 001',color:'#f4a261',fontSize:9}
-  ], back: [
-    {id:'eb1',type:'text',x:20,y:22,w:290,h:24,text:'EVENT DETAILS',color:'#17233d',fontSize:15},
-    {id:'eb2',type:'text',x:20,y:62,w:290,h:60,text:'Date: 20 December 2026\nVenue: Main Hall\nThis is a sample event pass design.',color:'#596477',fontSize:11},
-    {id:'eb3',type:'text',x:20,y:165,w:290,h:17,text:'NOT VALID FOR REAL-WORLD ENTRY',color:'#b45309',fontSize:8}
-  ] } },
-  { id: 'staff', name: 'Staff Card', detail: 'Tim · profesional', swatch: 'linear-gradient(120deg,#263b54 50%,#a8c2d9 50%)', project: { ...clone(initial), name: 'Staff Card', backgroundFront: '#263b54', backgroundBack: '#f1f5f9', front: [
-    {id:'t1',type:'shape',x:20,y:30,w:65,h:90,background:'#a8c2d9',radius:8},
-    {id:'t2',type:'text',x:100,y:39,w:205,h:30,text:'NAMA STAFF',color:'#ffffff',fontSize:18},
-    {id:'t3',type:'text',x:100,y:76,w:205,h:22,text:'CREATIVE TEAM',color:'#a8c2d9',fontSize:11},
-    {id:'t4',type:'text',x:20,y:164,w:290,h:18,text:'STAFF CARD · SAMPLE ONLY',color:'#d8e3ee',fontSize:9}
-  ], back: [
-    {id:'tb1',type:'text',x:20,y:25,w:290,h:25,text:'CONTACT & INFORMATION',color:'#263b54',fontSize:14},
-    {id:'tb2',type:'text',x:20,y:65,w:280,h:58,text:'Department: Creative\nEmail: hello@example.com\nEmergency contact: 000-000',color:'#526579',fontSize:10},
-    {id:'tb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL MOCKUP · NOT AN OFFICIAL ID',color:'#8293a5',fontSize:8}
-  ] } },
-  { id: 'creator', name: 'Creator Card', detail: 'Personal brand · profile', swatch: 'linear-gradient(120deg,#243b38 50%,#e2d6a8 50%)', project: { ...clone(initial), name: 'Creator Card', backgroundFront: '#243b38', backgroundBack: '#f7f5eb', front: [
-    {id:'c1',type:'text',x:22,y:28,w:280,h:30,text:'YOUR CREATOR NAME',color:'#f7f5eb',fontSize:19},
-    {id:'c2',type:'text',x:22,y:72,w:280,h:24,text:'DESIGNER · DEVELOPER · MAKER',color:'#e2d6a8',fontSize:10},
-    {id:'c3',type:'shape',x:22,y:145,w:105,h:5,background:'#e2d6a8',radius:3},
-    {id:'c4',type:'text',x:22,y:166,w:280,h:16,text:'MAKE SOMETHING MEANINGFUL',color:'#f7f5eb',fontSize:8}
-  ], back: [
-    {id:'cb1',type:'text',x:20,y:25,w:290,h:25,text:'LET’S CONNECT',color:'#243b38',fontSize:16},
-    {id:'cb2',type:'text',x:20,y:65,w:280,h:60,text:'Portfolio: example.com\nInstagram: @yourhandle\nEmail: hello@example.com',color:'#58645d',fontSize:11},
-    {id:'cb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL CREATIVE CARD',color:'#8b9184',fontSize:8}
-  ] } }
-];;
-templateCatalog.push(
-  ...[
-    {id:'civic',name:'Civic Blue',detail:'Profile · blue classic',bg:'#eef4fa',accent:'#2367a8',title:'PROFILE CARD',person:'YOUR NAME',meta:'MEMBER · 0001'},
-    {id:'coral',name:'Coral Studio',detail:'Creative · warm red',bg:'#fff1ec',accent:'#c94e42',title:'CREATIVE PASS',person:'YOUR NAME',meta:'ARTIST · DESIGNER'},
-    {id:'olive',name:'Olive Member',detail:'Community · natural',bg:'#f2f3e8',accent:'#596b3d',title:'COMMUNITY CARD',person:'MEMBER NAME',meta:'ACTIVE MEMBER'},
-    {id:'mono',name:'Mono Executive',detail:'Business · monochrome',bg:'#e9edf1',accent:'#26313d',title:'EXECUTIVE PROFILE',person:'YOUR NAME',meta:'BUSINESS NETWORK'},
-    {id:'violet',name:'Violet Access',detail:'Access · modern',bg:'#f2edff',accent:'#6947a5',title:'ACCESS MEMBER',person:'YOUR NAME',meta:'LEVEL 01 · SAMPLE'}
-  ].map((v,index)=>({
-    id:v.id,name:v.name,detail:v.detail,swatch:'linear-gradient(120deg,'+v.accent+' 50%,'+v.bg+' 50%)',
-    project:{...clone(initial),name:v.name,backgroundFront:v.bg,backgroundBack:'#ffffff',
-      front:[
-        {id:v.id+'-bar',type:'shape',x:0,y:0,w:340,h:31,background:v.accent,radius:0},
-        {id:v.id+'-title',type:'text',x:15,y:8,w:290,h:18,text:v.title,color:'#ffffff',fontSize:11},
-        {id:v.id+'-photo',type:'shape',x:18,y:52,w:76,h:91,background:v.accent,radius:4},
-        {id:v.id+'-name',type:'text',x:108,y:64,w:210,h:28,text:v.person,color:'#26313d',fontSize:16},
-        {id:v.id+'-meta',type:'text',x:108,y:100,w:210,h:20,text:v.meta,color:v.accent,fontSize:10},
-        {id:v.id+'-id',type:'text',x:18,y:171,w:300,h:16,text:'KARTULAB SAMPLE · NOT AN OFFICIAL ID',color:v.accent,fontSize:8}
-      ],
-      back:[
-        {id:v.id+'-backtitle',type:'text',x:18,y:24,w:300,h:25,text:'CARD INFORMATION',color:v.accent,fontSize:15},
-        {id:v.id+'-backcopy',type:'text',x:18,y:65,w:300,h:65,text:'This is a sample creative card layout.\nReplace this information with your own content.',color:'#485568',fontSize:11},
-        {id:v.id+'-backfoot',type:'text',x:18,y:171,w:300,h:16,text:'PERSONAL DESIGN TEMPLATE',color:v.accent,fontSize:8}
-      ]
-    }
-  }))
-);
-const templateAccents = ['#79a8ff','#d6c9a8','#75c9a5','#d9b8ff','#f4a261','#a8c2d9','#e2d6a8','#72a9d5','#e58b78','#a3aa70','#64748b','#b29ae8'];
-templateCatalog.forEach((template, index) => {
-  const accent = templateAccents[index % templateAccents.length];
-  const frontDecor: Item[] = [
-    {id:template.id+'-bg-orb',type:'shape',x:255,y:-34,w:118,h:118,background:accent,radius:90},
-    {id:template.id+'-bg-orb2',type:'shape',x:284,y:132,w:78,h:78,background:accent,radius:70},
-    {id:template.id+'-bg-strip',type:'shape',x:0,y:201,w:340,h:13,background:accent,radius:0},
-    {id:template.id+'-bg-line',type:'shape',x:18,y:194,w:68,h:3,background:accent,radius:2}
-  ];
-  const backDecor: Item[] = [
-    {id:template.id+'-back-orb',type:'shape',x:275,y:-45,w:112,h:112,background:accent,radius:90},
-    {id:template.id+'-back-strip',type:'shape',x:0,y:0,w:340,h:9,background:accent,radius:0},
-    {id:template.id+'-back-line',type:'shape',x:18,y:194,w:105,h:3,background:accent,radius:2}
-  ];
-  template.project.front = [...frontDecor, ...template.project.front];
-  template.project.back = [...backDecor, ...template.project.back];
-});
+type TemplateSpec = { id:string; name:string; detail:string; bg:string; back:string; ink:string; accent:string; muted:string; brand:string; headline:string; sub:string; layout:'editorial'|'portrait'|'split'|'minimal'|'event'|'sport'|'tech'|'loyalty'|'classic'|'community'|'travel'|'corporate' };
+const templateSpecs: TemplateSpec[] = [
+ {id:'obsidian',name:'Obsidian Executive',detail:'Premium · charcoal & champagne',bg:'#17191d',back:'#f2eee6',ink:'#f5f0e6',accent:'#c7a66a',muted:'#b8b1a5',brand:'PRIVATE MEMBERS CLUB',headline:'YOUR NAME',sub:'EXECUTIVE MEMBER  /  001',layout:'editorial'},
+ {id:'alpine',name:'Alpine Corporate',detail:'Business · structured blue',bg:'#edf2f8',back:'#f7f9fc',ink:'#152c4c',accent:'#3974b9',muted:'#667d98',brand:'NORTH / STUDIO',headline:'YOUR NAME',sub:'STRATEGY & OPERATIONS',layout:'corporate'},
+ {id:'campus',name:'Campus Society',detail:'Student · modern academic',bg:'#163d35',back:'#f1f6f1',ink:'#f3f5e9',accent:'#b8d5a4',muted:'#c5d7c6',brand:'CAMPUS  /  2026',headline:'STUDENT NAME',sub:'FACULTY  ·  MEMBER NO.',layout:'portrait'},
+ {id:'atelier',name:'Atelier Creative',detail:'Creator · editorial identity',bg:'#f0e9dc',back:'#f8f5ef',ink:'#28251f',accent:'#bd5c42',muted:'#766d60',brand:'ATELIER — CREATIVE OFFICE',headline:'MAKE IT MATTER.',sub:'DESIGNER  /  VISUAL THINKER',layout:'editorial'},
+ {id:'violet',name:'Velvet Loyalty',detail:'Membership · deep violet',bg:'#302344',back:'#f6f1fa',ink:'#fff8ff',accent:'#d5b4e8',muted:'#d0c1dc',brand:'THE VELVET CIRCLE',headline:'GOOD TO HAVE YOU.',sub:'MEMBER  ·  REWARDS CLUB',layout:'loyalty'},
+ {id:'afterdark',name:'Afterdark Pass',detail:'Event · bold nightlife',bg:'#10151f',back:'#f7f4ed',ink:'#ffffff',accent:'#ff754f',muted:'#c6cbd3',brand:'AFTERDARK PRESENTS',headline:'ALL ACCESS',sub:'LIVE SESSION  /  PASS 024',layout:'event'},
+ {id:'athletic',name:'Athletic Club',detail:'Sport · energetic red',bg:'#202b3c',back:'#f4f5f6',ink:'#ffffff',accent:'#f05a52',muted:'#d4dbe4',brand:'RUN / CLUB',headline:'TEAM MEMBER',sub:'MOVE WITH PURPOSE',layout:'sport'},
+ {id:'circuit',name:'Circuit Tech',detail:'Technology · electric cyan',bg:'#111d25',back:'#edf4f5',ink:'#e8f8f7',accent:'#4fd1c5',muted:'#a5c3c4',brand:'CIRCUIT  /  LABS',headline:'YOUR HANDLE',sub:'BUILD  ·  SHIP  ·  REPEAT',layout:'tech'},
+ {id:'monogram',name:'Monogram Luxe',detail:'Minimal · warm ivory',bg:'#e9e2d5',back:'#f7f3eb',ink:'#292820',accent:'#8d7759',muted:'#766f63',brand:'M A I S O N',headline:'A. SURNAME',sub:'PERSONAL MEMBERSHIP',layout:'minimal'},
+ {id:'wildwood',name:'Wildwood Community',detail:'Community · botanical green',bg:'#e7ebdf',back:'#f6f7f1',ink:'#263a2e',accent:'#617b56',muted:'#667565',brand:'WILDWOOD COMMUNITY',headline:'HELLO, NEIGHBOR.',sub:'LOCAL MEMBER  /  2026',layout:'community'},
+ {id:'voyager',name:'Voyager Club',detail:'Travel · ocean teal',bg:'#123e47',back:'#eef5f3',ink:'#f2faf8',accent:'#e7bd79',muted:'#b6d3cf',brand:'VOYAGER  /  CLUB',headline:'THE WORLD IS OPEN.',sub:'EXPLORER SERIES  ·  01',layout:'travel'},
+ {id:'heritage',name:'Heritage Profile',detail:'Classic · burgundy & cream',bg:'#552c37',back:'#f5eee7',ink:'#fff7ee',accent:'#d7b58b',muted:'#e1cfc0',brand:'HERITAGE SOCIETY',headline:'YOUR FULL NAME',sub:'EST. 2026  ·  MEMBER',layout:'classic'}
+];
+const makeTemplate = (spec:TemplateSpec): {id:string;name:string;detail:string;swatch:string;project:Project} => {
+ const id=spec.id;
+ const shape=(key:string,x:number,y:number,w:number,h:number,background:string,radius=0):Item=>({id:id+'-'+key,type:'shape',x,y,w,h,background,radius});
+ const text=(key:string,x:number,y:number,w:number,h:number,value:string,color:string,fontSize:number):Item=>({id:id+'-'+key,type:'text',x,y,w,h,text:value,color,fontSize});
+ const photo=(x:number,y:number,w:number,h:number)=>[
+   shape('photo-frame',x,y,w,h,spec.accent,7),
+   text('photo-label',x+4,y+h*.45,w-8,15,'YOUR PHOTO',spec.bg,7)
+ ];
+ let front:Item[]=[];
+ let back:Item[]=[];
+ const commonBack=[
+   shape('back-top',0,0,340,8,spec.accent),
+   text('back-title',22,27,285,25,'CARD INFORMATION',spec.ink,14),
+   text('back-copy',22,65,286,72,'Name  /  Your full name\nMember no.  /  KL-000001\nWebsite  /  example.com',spec.muted,10),
+   shape('back-rule',22,159,296,1,spec.accent),
+   text('back-note',22,171,290,16,'PERSONAL DESIGN TEMPLATE  ·  NOT OFFICIAL ID',spec.muted,7)
+ ];
+ if(spec.layout==='editorial'){
+  front=[shape('left-rail',0,0,13,214,spec.accent),shape('top-block',244,0,96,8,spec.accent),shape('bottom-block',244,202,96,12,spec.accent),text('brand',28,26,285,18,spec.brand,spec.accent,9),text('headline',28,77,290,42,spec.headline,spec.ink,24),text('sub',29,124,275,20,spec.sub,spec.muted,9),shape('rule',29,166,90,3,spec.accent)];
+  if(id==='atelier') front.push(shape('editorial-square',260,48,48,48,spec.accent,2),shape('editorial-cut',275,63,48,48,spec.bg,2));
+  if(id==='obsidian') front.push(shape('gold-seal',270,55,43,43,spec.accent,22),text('seal-text',275,71,34,12,'01',spec.bg,11));
+  back=commonBack;
+ } else if(spec.layout==='corporate'){
+  front=[shape('header',0,0,340,44,spec.bg==='#edf2f8'?'#dbe6f2':spec.accent),shape('left-band',0,0,12,214,spec.accent),text('brand',28,14,280,17,spec.brand,spec.accent,9),...photo(26,66,82,104),text('headline',128,79,190,28,spec.headline,spec.ink,17),text('sub',129,111,190,31,spec.sub,spec.muted,9),shape('footer',128,158,172,3,spec.accent),text('footer-copy',128,170,180,15,'PROFILE  /  MEMBER 001',spec.muted,7)];
+  back=[shape('back-header',0,0,340,39,spec.accent),text('back-title',22,13,280,18,'CONTACT & DETAILS', '#ffffff',10),...commonBack.slice(2)];
+ } else if(spec.layout==='portrait'||spec.layout==='classic'){
+  front=[shape('header',0,0,340,34,spec.accent),text('brand',18,10,300,16,spec.brand,spec.bg,9),...photo(22,53,91,113),text('headline',132,69,190,30,spec.headline,spec.ink,17),text('sub',133,105,185,34,spec.sub,spec.muted,9),shape('footer-line',22,184,296,2,spec.accent),text('footer',22,192,290,12,'SAMPLE LAYOUT  /  PERSONAL USE',spec.muted,7)];
+  back=commonBack;
+ } else if(spec.layout==='loyalty'){
+  front=[shape('top-ribbon',0,0,340,12,spec.accent),shape('orb-a',254,31,64,64,spec.accent,32),shape('orb-b',274,51,64,64,spec.bg,32),text('brand',24,34,275,18,spec.brand,spec.accent,9),text('headline',24,78,290,34,spec.headline,spec.ink,19),text('sub',25,119,270,18,spec.sub,spec.muted,8),shape('reward-line',24,160,292,7,spec.accent,4),text('reward',24,177,290,15,'COLLECT POINTS  ·  ENJOY REWARDS',spec.muted,7)];
+  back=commonBack;
+ } else if(spec.layout==='event'){
+  front=[shape('side-panel',0,0,105,214,spec.accent),text('side-mark',18,24,80,30,'AD\nMIT',spec.bg,15),shape('vertical-rule',119,25,2,160,spec.accent),text('brand',138,28,185,17,spec.accent,9),text('headline',138,72,185,55,spec.ink,24),text('sub',139,145,180,28,spec.muted,8),text('serial',138,184,180,14,'NO. 0024  /  GENERAL',spec.accent,7)];
+  back=[shape('back-side',0,0,340,12,spec.accent),text('back-title',23,31,290,24,'EVENT DETAILS',spec.ink,15),text('back-copy',23,72,290,70,'Date  /  20 DEC 2026\nVenue  /  Main Hall\nEntry  /  General admission',spec.muted,10),shape('stub',23,163,294,2,spec.accent),text('back-note',23,177,290,15,'SAMPLE PASS DESIGN  ·  NOT VALID FOR ENTRY',spec.muted,7)];
+ } else if(spec.layout==='sport'){
+  front=[shape('diagonal-base',0,0,340,214,spec.bg),shape('red-stripe',0,0,22,214,spec.accent),shape('top-stripe',22,0,318,9,spec.accent),shape('bottom-stripe',22,205,318,9,spec.accent),text('brand',39,28,280,17,spec.accent,9),text('headline',39,77,275,35,spec.ink,20),text('sub',40,119,275,20,spec.muted,9),...photo(258,142,55,55)];
+  back=commonBack;
+ } else if(spec.layout==='tech'){
+  front=[shape('tech-bar',0,0,340,6,spec.accent),shape('tech-side',0,6,7,208,spec.accent),...Array.from({length:5},(_,i)=>shape('grid-v'+i,32+i*58,22,1,168,'#28404a')), ...Array.from({length:3},(_,i)=>shape('grid-h'+i,25,40+i*55,290,1,'#28404a')),text('brand',25,29,285,18,spec.brand,spec.accent,9),text('headline',25,87,290,34,spec.headline,spec.ink,21),text('sub',26,129,270,19,spec.sub,spec.muted,9),shape('signal',26,169,55,4,spec.accent)];
+  back=commonBack;
+ } else if(spec.layout==='minimal'){
+  front=[shape('top-line',24,27,292,2,spec.accent),text('brand',24,44,290,18,spec.brand,spec.muted,8),text('headline',24,91,290,40,spec.headline,spec.ink,26),text('sub',25,139,280,18,spec.sub,spec.muted,9),shape('bottom-square',285,174,22,22,spec.accent,0),text('monogram',289,178,16,14,'M',spec.bg,10)];
+  back=commonBack;
+ } else if(spec.layout==='community'){
+  front=[shape('green-panel',0,0,340,214,spec.bg),shape('leaf-a',254,17,60,90,spec.accent,30),shape('leaf-b',275,40,43,92,'#8b9b72',22),shape('bottom-band',0,174,340,40,spec.accent),text('brand',23,29,285,17,spec.brand,spec.accent,9),text('headline',23,76,290,34,spec.headline,spec.ink,19),text('sub',24,119,280,18,spec.sub,spec.muted,8),text('footer',23,187,285,15,'GROW TOGETHER  /  LOCAL MEMBERS',spec.bg,7)];
+  back=commonBack;
+ } else if(spec.layout==='travel'){
+  front=[shape('ocean-band',0,0,340,214,spec.bg),shape('sun',260,34,48,48,spec.accent,24),shape('horizon',0,125,340,3,spec.accent),shape('wave-1',0,133,340,26,'#1c5960',15),shape('wave-2',0,151,340,26,'#28717a',15),text('brand',22,26,280,17,spec.brand,spec.accent,9),text('headline',22,75,310,35,spec.ink,18),text('sub',22,178,290,18,spec.muted,8)];
+  back=commonBack;
+ }
+ const project:Project={name:spec.name,width:85.6,height:53.98,backgroundFront:spec.bg,backgroundBack:spec.back,front,back};
+ return {id,name:spec.name,detail:spec.detail,swatch:'linear-gradient(135deg,'+spec.bg+' 0%, '+spec.accent+' 100%)',project};
+};
+const templateCatalog=templateSpecs.map(makeTemplate);
 const mm = (px: number, total: number) => px * total / 340;
 
 export default function App() {
