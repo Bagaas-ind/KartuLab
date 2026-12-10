@@ -1,8 +1,9 @@
-# Keep GitHub Linguist classification aligned with the actual source files.
-*.ts linguist-language=TypeScript
-*.tsx linguist-language=TypeScript
+# GitHub Linguist: classify the actual React source correctly.
+*.ts linguist-language=TypeScript linguist-detectable=true
+*.tsx linguist-language=TypeScript linguist-detectable=true
+*.html linguist-detectable=false
 *.css linguist-language=CSS
-*.html linguist-language=HTML
+*.js linguist-language=JavaScript
 *.json linguist-language=JSON
 *.yml linguist-language=YAML
 *.yaml linguist-language=YAML
