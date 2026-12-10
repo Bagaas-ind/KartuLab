@@ -1,0 +1,10 @@
+{
+  "name": "KartuLab — Card Design Studio",
+  "short_name": "KartuLab",
+  "description": "Desain kartu dua sisi dan ekspor PDF siap cetak.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#f5f6f8",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
