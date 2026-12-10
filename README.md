@@ -8,14 +8,15 @@ KartuLab is a local-first, installable web app for designing both sides of a car
 
 ## Current implementation
 
-- [x] Responsive card-design workspace
+- [x] Responsive card-design workspace with Oreo dark mode and soft neutral light mode
+- [x] Twelve art-directed starter layouts with distinct visual systems
 - [x] Front and back canvas
 - [x] CR80 preset (85.60 × 53.98 mm) and editable dimensions
 - [x] Add and edit text elements
 - [x] Add colored shape elements
-- [x] Upload image assets (up to 5 MB per image)
+- [x] Upload image assets (up to 8 MB per image), including photo placeholder replacement
 - [x] Generate QR codes from text or URLs
-- [x] Select, reposition, resize, duplicate, and delete elements
+- [x] Drag elements directly on the card canvas; reposition, resize, duplicate, and delete from the inspector
 - [x] Change text, shape, and side background colors
 - [x] Save the current project in browser local storage
 - [x] Export a two-page PDF with physical page dimensions
@@ -53,12 +54,13 @@ npm run preview
 ## How to use
 
 1. Open KartuLab and rename the project.
-2. Choose the front or back side.
-3. Add text, an image, a shape, or a QR code.
-4. Select an element on the canvas to edit its content, color, position, or size.
-5. Open **Ukuran** to confirm the card dimensions and background colors.
-6. Save the project in the current browser.
-7. Export the two-sided PDF and inspect it before sending it to a print shop.
+2. Choose one of the twelve templates in the design gallery, or start from a blank card.
+3. Choose the front or back side.
+4. Add text, an image, a shape, or a QR code.
+5. Select an element on the canvas to edit its content, color, position, or size. Drag it to move it.
+6. Open **Ukuran** to confirm the card dimensions and background colors.
+7. Save the project in the current browser.
+8. Export the two-sided PDF and inspect it before sending it to a print shop.
 
 ## Print notes
 
@@ -74,7 +76,7 @@ The current project is stored in the browser's local storage on the device where
 
 ## Roadmap
 
-- Drag-and-drop positioning and alignment guides
+- Alignment guides and snap-to-grid
 - Safer element bounds and print safe-area guides
 - Multi-project library with import/export project files
 - Bulk card generation from CSV
