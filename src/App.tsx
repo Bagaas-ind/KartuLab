@@ -21,6 +21,60 @@ const initial: Project = {
     { id: 'back-foot', type: 'text', x: 20, y: 165, w: 260, h: 18, text: 'CREATE YOUR CARD. MAKE IT REAL.', color: '#64748b', fontSize: 9 }
   ]
 };
+const templateCatalog: { id: string; name: string; detail: string; swatch: string; project: Project }[] = [
+  { id: 'minimal', name: 'Minimal Blue', detail: 'Membership · 2 sisi', swatch: 'linear-gradient(120deg,#172d59 50%,#79a8ff 50%)', project: clone(initial) },
+  { id: 'charcoal', name: 'Charcoal', detail: 'Clean · modern', swatch: 'linear-gradient(120deg,#20242c 50%,#f7f4ed 50%)', project: { ...clone(initial), backgroundFront: '#20242c', backgroundBack: '#f7f4ed', front: clone(initial.front).map(i => ({...i, color: '#f7f4ed', background: i.type === 'shape' ? '#d6c9a8' : i.background})) } },
+  { id: 'student', name: 'Student ID', detail: 'Pelajar · akademik', swatch: 'linear-gradient(120deg,#123d36 50%,#75c9a5 50%)', project: { ...clone(initial), name: 'Student Card', backgroundFront: '#123d36', backgroundBack: '#f4faf7', front: [
+    {id:'s1',type:'text',x:20,y:18,w:290,h:22,text:'STUDENT IDENTIFICATION',color:'#b7e7d4',fontSize:10},
+    {id:'s2',type:'shape',x:20,y:55,w:62,h:82,background:'#75c9a5',radius:7},
+    {id:'s3',type:'text',x:96,y:59,w:210,h:30,text:'NAMA SISWA',color:'#ffffff',fontSize:19},
+    {id:'s4',type:'text',x:96,y:94,w:205,h:20,text:'NIM · 2026-0001',color:'#b7e7d4',fontSize:11},
+    {id:'s5',type:'text',x:20,y:164,w:290,h:17,text:'KARTULAB CAMPUS · SAMPLE DESIGN',color:'#b7e7d4',fontSize:8}
+  ], back: [
+    {id:'sb1',type:'text',x:20,y:24,w:290,h:24,text:'INFORMASI KARTU',color:'#123d36',fontSize:15},
+    {id:'sb2',type:'text',x:20,y:62,w:285,h:65,text:'Nama Institusi\nProgram Studi\nTahun Akademik 2026/2027',color:'#405e55',fontSize:11},
+    {id:'sb3',type:'text',x:20,y:165,w:290,h:17,text:'CONTOH DESAIN · BUKAN IDENTITAS RESMI',color:'#71877e',fontSize:8}
+  ] } },
+  { id: 'loyalty', name: 'Loyalty Card', detail: 'Pelanggan · reward', swatch: 'linear-gradient(120deg,#4a286e 50%,#d9b8ff 50%)', project: { ...clone(initial), name: 'Loyalty Card', backgroundFront: '#392253', backgroundBack: '#f8f3fc', front: [
+    {id:'l1',type:'text',x:22,y:25,w:290,h:27,text:'GOOD FRIENDS CLUB',color:'#f5eaff',fontSize:18},
+    {id:'l2',type:'text',x:22,y:68,w:270,h:30,text:'MEMBER NAME',color:'#d9b8ff',fontSize:20},
+    {id:'l3',type:'text',x:22,y:111,w:270,h:19,text:'COLLECT POINTS · GET REWARDS',color:'#f5eaff',fontSize:9},
+    {id:'l4',type:'shape',x:22,y:162,w:85,h:5,background:'#d9b8ff',radius:3}
+  ], back: [
+    {id:'lb1',type:'text',x:20,y:25,w:290,h:25,text:'YOUR REWARDS',color:'#392253',fontSize:16},
+    {id:'lb2',type:'text',x:20,y:65,w:280,h:58,text:'Member ID: KL-000123\nPoints: 120\nValid for this sample program',color:'#655477',fontSize:11},
+    {id:'lb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL CREATIVE TEMPLATE',color:'#8b7b9d',fontSize:8}
+  ] } },
+  { id: 'event', name: 'Event Pass', detail: 'Acara · akses masuk', swatch: 'linear-gradient(120deg,#17233d 50%,#f4a261 50%)', project: { ...clone(initial), name: 'Event Pass', backgroundFront: '#17233d', backgroundBack: '#fff7ed', front: [
+    {id:'e1',type:'text',x:20,y:22,w:290,h:20,text:'SPECIAL EVENT',color:'#f4a261',fontSize:11},
+    {id:'e2',type:'text',x:20,y:58,w:290,h:44,text:'CREATIVE\nNIGHT 2026',color:'#ffffff',fontSize:22},
+    {id:'e3',type:'text',x:20,y:142,w:280,h:20,text:'GENERAL ADMISSION · PASS 001',color:'#f4a261',fontSize:9}
+  ], back: [
+    {id:'eb1',type:'text',x:20,y:22,w:290,h:24,text:'EVENT DETAILS',color:'#17233d',fontSize:15},
+    {id:'eb2',type:'text',x:20,y:62,w:290,h:60,text:'Date: 20 December 2026\nVenue: Main Hall\nThis is a sample event pass design.',color:'#596477',fontSize:11},
+    {id:'eb3',type:'text',x:20,y:165,w:290,h:17,text:'NOT VALID FOR REAL-WORLD ENTRY',color:'#b45309',fontSize:8}
+  ] } },
+  { id: 'staff', name: 'Staff Card', detail: 'Tim · profesional', swatch: 'linear-gradient(120deg,#263b54 50%,#a8c2d9 50%)', project: { ...clone(initial), name: 'Staff Card', backgroundFront: '#263b54', backgroundBack: '#f1f5f9', front: [
+    {id:'t1',type:'shape',x:20,y:30,w:65,h:90,background:'#a8c2d9',radius:8},
+    {id:'t2',type:'text',x:100,y:39,w:205,h:30,text:'NAMA STAFF',color:'#ffffff',fontSize:18},
+    {id:'t3',type:'text',x:100,y:76,w:205,h:22,text:'CREATIVE TEAM',color:'#a8c2d9',fontSize:11},
+    {id:'t4',type:'text',x:20,y:164,w:290,h:18,text:'STAFF CARD · SAMPLE ONLY',color:'#d8e3ee',fontSize:9}
+  ], back: [
+    {id:'tb1',type:'text',x:20,y:25,w:290,h:25,text:'CONTACT & INFORMATION',color:'#263b54',fontSize:14},
+    {id:'tb2',type:'text',x:20,y:65,w:280,h:58,text:'Department: Creative\nEmail: hello@example.com\nEmergency contact: 000-000',color:'#526579',fontSize:10},
+    {id:'tb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL MOCKUP · NOT AN OFFICIAL ID',color:'#8293a5',fontSize:8}
+  ] } },
+  { id: 'creator', name: 'Creator Card', detail: 'Personal brand · profile', swatch: 'linear-gradient(120deg,#243b38 50%,#e2d6a8 50%)', project: { ...clone(initial), name: 'Creator Card', backgroundFront: '#243b38', backgroundBack: '#f7f5eb', front: [
+    {id:'c1',type:'text',x:22,y:28,w:280,h:30,text:'YOUR CREATOR NAME',color:'#f7f5eb',fontSize:19},
+    {id:'c2',type:'text',x:22,y:72,w:280,h:24,text:'DESIGNER · DEVELOPER · MAKER',color:'#e2d6a8',fontSize:10},
+    {id:'c3',type:'shape',x:22,y:145,w:105,h:5,background:'#e2d6a8',radius:3},
+    {id:'c4',type:'text',x:22,y:166,w:280,h:16,text:'MAKE SOMETHING MEANINGFUL',color:'#f7f5eb',fontSize:8}
+  ], back: [
+    {id:'cb1',type:'text',x:20,y:25,w:290,h:25,text:'LET’S CONNECT',color:'#243b38',fontSize:16},
+    {id:'cb2',type:'text',x:20,y:65,w:280,h:60,text:'Portfolio: example.com\nInstagram: @yourhandle\nEmail: hello@example.com',color:'#58645d',fontSize:11},
+    {id:'cb3',type:'text',x:20,y:165,w:290,h:17,text:'PERSONAL CREATIVE CARD',color:'#8b9184',fontSize:8}
+  ] } }
+];
 const uid = () => Math.random().toString(36).slice(2, 10);
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const mm = (px: number, total: number) => px * total / 340;
@@ -108,7 +162,7 @@ export default function App() {
           <button onClick={() => addItem('text')}><Type/><span>Teks</span></button><button onClick={() => fileRef.current?.click()}><ImagePlus/><span>Foto</span></button><button onClick={addQr}><QrCode/><span>QR Code</span></button><button onClick={() => addItem('shape')}><Shapes/><span>Bentuk</span></button>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => uploadImage(e.target.files?.[0])}/>
         </div></div>
-        <div className="tool-section templates"><div className="section-label">MULAI DARI TEMPLATE</div><button className="template-row" onClick={() => {setProject(clone(initial));setSide('front');setSelected('member');notify('Template minimal biru diterapkan.')}}><span className="template-swatch blue-swatch"/> <span><b>Minimal Blue</b><small>Membership · 2 sisi</small></span><ChevronDown size={16}/></button><button className="template-row" onClick={() => {setProject({...clone(initial),backgroundFront:'#20242c',backgroundBack:'#f7f4ed'});notify('Tema charcoal diterapkan.')}}><span className="template-swatch dark-swatch"/> <span><b>Charcoal</b><small>Clean · modern</small></span><ChevronDown size={16}/></button></div>
+        <div className="tool-section templates"><div className="section-label">PILIH TEMPLATE <span className="template-count">06 DESAIN</span></div><div className="template-gallery">{templateCatalog.map(template => <button key={template.id} className="template-row" onClick={() => {setProject(clone(template.project));setSide('front');setSelected(null);notify('Template '+template.name+' diterapkan.');}}><span className="template-swatch" style={{background:template.swatch}}/><span><b>{template.name}</b><small>{template.detail}</small></span><Plus size={15}/></button>)}</div></div>
         <div className="panel-bottom"><div className="tip-card"><Sparkles size={17}/><div><b>Tips desain</b><p>Jaga teks penting tetap jauh dari tepi kartu agar aman saat dipotong.</p></div></div><div className="local-note">Project disimpan di browser perangkat ini.</div></div>
       </aside>
       <section className="canvas-area"><div className="canvas-head"><div><span className="eyebrow">LIVE CANVAS</span><h1>{side === 'front' ? 'Sisi depan' : 'Sisi belakang'} <span>· {project.width} × {project.height} mm</span></h1></div><div className="canvas-actions"><button className="btn btn-quiet" onClick={() => setSide(side === 'front' ? 'back' : 'front')}><ArrowLeftRight size={16}/> Balik sisi</button><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/></button></div></div>
