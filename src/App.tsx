@@ -116,6 +116,8 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showTemplatePicker, setShowTemplatePicker] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{id:string;side:Side;pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
   const items = side === 'front' ? project.front : project.back;
   const active = items.find(item => item.id === selected) ?? null;
   const cardRatio = project.width / project.height;
@@ -125,6 +127,29 @@ export default function App() {
   useEffect(() => { const handler = (e: Event) => { e.preventDefault(); setInstallPrompt(e); }; window.addEventListener('beforeinstallprompt', handler); return () => window.removeEventListener('beforeinstallprompt', handler); }, []);
   useEffect(() => { try { localStorage.setItem('kartulab-project-v1', JSON.stringify(project)); } catch (error) { console.warn('KartuLab local save unavailable', error); } }, [project]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); }, [toast]);
+  useEffect(() => {
+    const move = (event: PointerEvent) => {
+      const drag = dragRef.current;
+      const card = cardRef.current;
+      if (!drag || !card || drag.pointerId !== event.pointerId) return;
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dx = (event.clientX - drag.startX) * 340 / rect.width;
+      const dy = (event.clientY - drag.startY) * 214 / rect.height;
+      setProject(current => ({
+        ...current,
+        [drag.side]: current[drag.side].map(item => item.id === drag.id
+          ? { ...item, x: Math.max(0, Math.min(340 - item.w, drag.originX + dx)), y: Math.max(0, Math.min(214 - item.h, drag.originY + dy)) }
+          : item)
+      }));
+    };
+    const end = (event: PointerEvent) => { if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null; };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+  }, []);
+
   const updateItems = (next: Item[]) => setProject(p => ({ ...p, [side]: next }));
   const patchActive = (patch: Partial<Item>) => { if (!active) return; updateItems(items.map(item => item.id === active.id ? { ...item, ...patch } : item)); };
   const addItem = (type: Item['type']) => {
@@ -193,8 +218,8 @@ export default function App() {
         <div className="panel-bottom"><div className="tip-card"><Sparkles size={17}/><div><b>Tips desain</b><p>Jaga teks penting tetap jauh dari tepi kartu agar aman saat dipotong.</p></div></div><div className="local-note">Project disimpan di browser perangkat ini.</div></div>
       </aside>
       <section className="canvas-area"><div className="canvas-head"><div><span className="eyebrow">LIVE CANVAS</span><h1>{side === 'front' ? 'Sisi depan' : 'Sisi belakang'} <span>· {project.width} × {project.height} mm</span></h1></div><div className="canvas-actions"><button className="btn btn-quiet" onClick={() => setSide(side === 'front' ? 'back' : 'front')}><ArrowLeftRight size={16}/> Balik sisi</button><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/></button></div></div>
-        <div className="canvas-stage"><div className="canvas-hint"><span className="hint-dot"/> PREVIEW SKALA VISUAL <span>·</span> CR80</div><div className="card-wrap"><div className="card" style={cardStyle}>
-          {items.map(item => <div key={item.id} onClick={() => setSelected(item.id)} className={'card-item '+(selected === item.id ? 'item-selected' : '')} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',color:item.color,background:item.type === 'shape' ? item.background : 'transparent',borderRadius:item.radius ? item.radius/340*100+'cqw' : undefined,fontSize:(item.fontSize || 14)/340*100+'cqw'}}>{item.type === 'text' ? item.text : item.type === 'image' || item.type === 'qr' ? <img src={item.data} alt={item.type === 'qr' ? 'QR code' : 'Foto kartu'}/> : null}</div>)}
+        <div className="canvas-stage"><div className="canvas-hint"><span className="hint-dot"/> PREVIEW SKALA VISUAL <span>·</span> CR80</div><div className="card-wrap"><div ref={cardRef} className="card" style={cardStyle}>
+          {items.map(item => <div key={item.id} onPointerDown={event => { event.preventDefault(); event.stopPropagation(); setSelected(item.id); dragRef.current = { id:item.id, side, pointerId:event.pointerId, startX:event.clientX, startY:event.clientY, originX:item.x, originY:item.y }; }} onClick={() => setSelected(item.id)} className={'card-item '+(selected === item.id ? 'item-selected' : '')} style={{left:item.x/340*100+'%',top:item.y/214*100+'%',width:item.w/340*100+'%',height:item.h/214*100+'%',color:item.color,background:item.type === 'shape' ? item.background : 'transparent',borderRadius:item.radius ? item.radius/340*100+'cqw' : undefined,fontSize:(item.fontSize || 14)/340*100+'cqw',touchAction:'none',userSelect:'none'}}>{item.type === 'text' ? item.text : item.type === 'image' || item.type === 'qr' ? <img src={item.data} alt={item.type === 'qr' ? 'QR code' : 'Foto kartu'}/> : null}</div>)}
         </div></div><div className="canvas-caption"><span><span className="status-dot"/> Semua perubahan tampil langsung</span><span>Rasio {project.width === 85.6 && project.height === 53.98 ? 'CR80 standar' : 'custom'}</span></div></div>
         <div className="canvas-footer"><div className="side-thumbs"><button className={side === 'front' ? 'thumb active' : 'thumb'} onClick={() => setSide('front')}><span className="mini-card front-mini">KL</span><span>Depan</span></button><button className={side === 'back' ? 'thumb active' : 'thumb'} onClick={() => setSide('back')}><span className="mini-card back-mini">INFO</span><span>Belakang</span></button></div><div className="footer-actions"><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/> Simpan project</button><button className="btn btn-primary" onClick={exportPdf}><ArrowDownToLine size={16}/> Download PDF</button></div></div>
       </section>
