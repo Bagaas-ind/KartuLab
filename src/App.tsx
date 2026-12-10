@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
-import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, ChevronDown, CircleHelp, Copy, Download, FileImage, ImagePlus, Layers3, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Trash2, Type, WandSparkles } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, ChevronDown, CircleHelp, Copy, Download, FileImage, ImagePlus, Layers3, Moon, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Sun, Trash2, Type, WandSparkles } from 'lucide-react';
 
 type Side = 'front' | 'back';
 type Item = { id: string; type: 'text' | 'shape' | 'image' | 'qr'; x: number; y: number; w: number; h: number; text?: string; color?: string; background?: string; data?: string; fontSize?: number; radius?: number };
@@ -103,6 +103,23 @@ templateCatalog.push(
     }
   }))
 );
+const templateAccents = ['#79a8ff','#d6c9a8','#75c9a5','#d9b8ff','#f4a261','#a8c2d9','#e2d6a8','#72a9d5','#e58b78','#a3aa70','#64748b','#b29ae8'];
+templateCatalog.forEach((template, index) => {
+  const accent = templateAccents[index % templateAccents.length];
+  const frontDecor: Item[] = [
+    {id:template.id+'-bg-orb',type:'shape',x:255,y:-34,w:118,h:118,background:accent,radius:90},
+    {id:template.id+'-bg-orb2',type:'shape',x:284,y:132,w:78,h:78,background:accent,radius:70},
+    {id:template.id+'-bg-strip',type:'shape',x:0,y:201,w:340,h:13,background:accent,radius:0},
+    {id:template.id+'-bg-line',type:'shape',x:18,y:194,w:68,h:3,background:accent,radius:2}
+  ];
+  const backDecor: Item[] = [
+    {id:template.id+'-back-orb',type:'shape',x:275,y:-45,w:112,h:112,background:accent,radius:90},
+    {id:template.id+'-back-strip',type:'shape',x:0,y:0,w:340,h:9,background:accent,radius:0},
+    {id:template.id+'-back-line',type:'shape',x:18,y:194,w:105,h:3,background:accent,radius:2}
+  ];
+  template.project.front = [...frontDecor, ...template.project.front];
+  template.project.back = [...backDecor, ...template.project.back];
+});
 const mm = (px: number, total: number) => px * total / 340;
 
 export default function App() {
@@ -115,6 +132,8 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showTemplatePicker, setShowTemplatePicker] = useState(true);
+  const [theme, setTheme] = useState<'dark'|'light'>(() => localStorage.getItem('kartulab-theme') === 'light' ? 'light' : 'dark');
+  useEffect(() => { localStorage.setItem('kartulab-theme', theme); }, [theme]);
   const fileRef = useRef<HTMLInputElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{id:string;side:Side;pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
@@ -229,8 +248,8 @@ export default function App() {
     catch { notify('QR Code tidak dapat dibuat.'); }
   };
   const cardStyle = useMemo(() => ({ width: previewWidth, height: previewHeight, background: side === 'front' ? project.backgroundFront : project.backgroundBack }), [previewWidth, side, project.backgroundFront, project.backgroundBack]);
-  return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="17" rx="4" stroke="currentColor" strokeWidth="1.8"/><path d="M9 12h14M9 16h8M9 20h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="m21 20 2.2 2.2L28 17.5" stroke="#b9f5d7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>Kartu<span>Lab</span><small> CARD DESIGN STUDIO</small></span></a><div className="top-actions"><span className="save-state"><span/> Tersimpan lokal</span><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/> Simpan</button><button className="btn btn-primary" onClick={exportPdf}><Download size={16}/> Ekspor PDF</button></div></header>
+  return <div className="app-shell" data-theme={theme}>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="5" y="7" width="22" height="17" rx="4" stroke="currentColor" strokeWidth="1.8"/><path d="M9 12h14M9 16h8M9 20h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/><path d="m21 20 2.2 2.2L28 17.5" stroke="#b9f5d7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span>Kartu<span>Lab</span><small> CARD DESIGN STUDIO</small></span></a><div className="top-actions"><button className="theme-toggle" onClick={()=>setTheme(theme === 'dark' ? 'light' : 'dark')} title={theme === 'dark' ? 'Gunakan mode terang' : 'Gunakan mode gelap'}>{theme === 'dark' ? <Sun size={16}/> : <Moon size={16}/>}<span>{theme === 'dark' ? 'Terang' : 'Gelap'}</span></button><span className="save-state"><span/> Tersimpan lokal</span><button className="btn btn-quiet" onClick={saveProject}><Save size={16}/> Simpan</button><button className="btn btn-primary" onClick={exportPdf}><Download size={16}/> Ekspor PDF</button></div></header>
     <main className="workspace">
       <aside className="left-panel"><div className="panel-heading"><div><span className="eyebrow">WORKSPACE</span><h2>Editor kartu</h2></div><button className="icon-btn" title="Mulai desain baru" onClick={resetProject}><Plus size={18}/></button></div>
         <div className="project-field"><label>Nama project</label><input value={project.name} onChange={e => setProject(p => ({...p,name:e.target.value}))}/></div>
