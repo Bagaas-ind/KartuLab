@@ -42,6 +42,7 @@ export default function App() {
   const previewWidth = previewHeight * cardRatio;
 
   useEffect(() => { const handler = (e: Event) => { e.preventDefault(); setInstallPrompt(e); }; window.addEventListener('beforeinstallprompt', handler); return () => window.removeEventListener('beforeinstallprompt', handler); }, []);
+  useEffect(() => { try { localStorage.setItem('kartulab-project-v1', JSON.stringify(project)); } catch (error) { console.warn('KartuLab local save unavailable', error); } }, [project]);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(''), 2600); return () => window.clearTimeout(timer); }, [toast]);
   const updateItems = (next: Item[]) => setProject(p => ({ ...p, [side]: next }));
   const patchActive = (patch: Partial<Item>) => { if (!active) return; updateItems(items.map(item => item.id === active.id ? { ...item, ...patch } : item)); };
