@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
-import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, ChevronDown, CircleHelp, Copy, Download, FileImage, FlipHorizontal2, ImagePlus, Layers3, LayoutTemplate, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Trash2, Type, Upload, WandSparkles } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, BadgeCheck, ChevronDown, CircleHelp, Copy, Download, FileImage, ImagePlus, Layers3, Plus, QrCode, Save, Settings2, Shapes, Sparkles, Trash2, Type, WandSparkles } from 'lucide-react';
 
 type Side = 'front' | 'back';
 type Item = { id: string; type: 'text' | 'shape' | 'image' | 'qr'; x: number; y: number; w: number; h: number; text?: string; color?: string; background?: string; data?: string; fontSize?: number; radius?: number };
@@ -70,8 +70,8 @@ export default function App() {
         pdf.setFillColor(...hexRgb(key === 'front' ? project.backgroundFront : project.backgroundBack));
         pdf.rect(0, 0, project.width, project.height, 'F');
         for (const item of project[key]) {
-          const x = mm(item.x, project.width), y = mm(item.y, project.height);
-          const w = mm(item.w, project.width), h = mm(item.h, project.height);
+          const x = mm(item.x, project.width), y = item.y * project.height / 214;
+          const w = mm(item.w, project.width), h = item.h * project.height / 214;
           if (item.type === 'shape') {
             pdf.setFillColor(...hexRgb(item.background || '#79a8ff'));
             pdf.roundedRect(x, y, w, h, mm(item.radius || 0, project.width), mm(item.radius || 0, project.width), 'F');
@@ -82,7 +82,7 @@ export default function App() {
             const lines = pdf.splitTextToSize(item.text || '', Math.max(8, w));
             pdf.text(lines, x, y + Math.min(h * 0.72, (item.fontSize || 14) * 0.35));
           } else if (item.data) {
-            pdf.addImage(item.data, 'AUTO', x, y, w, h, undefined, 'FAST');
+            pdf.addImage(item.data, item.data.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG', x, y, w, h, undefined, 'FAST');
           }
         }
       }
